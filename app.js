@@ -300,6 +300,8 @@ function majTout(d) {
   appliquerReglages();
   construirePrestations(true);
   construireChoixOffres();
+  Object.keys(produitsChoisis).forEach(n => { if (!(D.produits || []).some(p => p.nom === n)) delete produitsChoisis[n]; });
+  construireProduits(); majResume();
   rafraichir();
   if (vueActive === 'fiche' && ficheCle) ouvrirFiche(ficheCle, true);
 }
@@ -619,6 +621,7 @@ function enregistrerVenteSeule(lignesP) {
   const v = { date: $('date').value, heure: $('heure').value, client: cliente.comptoir ? '' : cliente.nom, lignes: lignesP, paiement: paiementChoisi };
   mettreEnAttente({ action: 'vente_ajouter', uid: uid(), extra: { v }, resume: 'vente ' + euros(total) });
   ajouterVenteLocale(v, total);
+  if (rdvEnCours) { const id = rdvEnCours; rdvEnCours = null; envoyerRdv({ id, statut: 'fait' }); }
   const n = lignesP.reduce((s, l) => s + l.qte, 0);
   dernierPassageOffert = false;
   afficherSucces(horsLigne ? '!' : '✓', horsLigne ? 'Gardé sur le téléphone' : 'Vente enregistrée' + (cliente.comptoir ? '' : ' pour ' + cliente.nom),
@@ -1262,7 +1265,7 @@ function afficherBilan() {
   const celluleA = (v, neg) => el('td', 'n m-achats' + (neg ? ' negatif' : ''), euros(v));
   D.mois.forEach((m, i) => {
     const dep = D.achatsMois[i] || 0;
-    if (!m.nb && !dep) return; tc += m.ca; ta += dep;
+    if (!m.nb && !m.ca && !dep) return; tc += m.ca; ta += dep;
     const tr = el('tr'); tr.appendChild(el('td', '', MOIS[i]));
     tr.appendChild(cellule(m.ca)); tr.appendChild(celluleA(dep)); tr.appendChild(celluleA(m.ca - dep, m.ca - dep < 0));
     tb.appendChild(tr);
@@ -1425,7 +1428,7 @@ function graphiqueMois() {
   });
   const m = cur[moisGraph], p = prec[moisGraph], d = $('graphDetail'); d.innerHTML = '';
   const l1 = el('div'); l1.appendChild(el('b', '', MOIS[moisGraph] + ' ' + an + ' : ' + euros(m.ca)));
-  l1.appendChild(document.createTextNode(' · ' + m.nb + ' prestation' + (m.nb > 1 ? 's' : '') + (m.payees ? ' · panier moyen ' + euros(m.ca / m.payees) : '')));
+  l1.appendChild(document.createTextNode(' · ' + m.nb + (aVentes() ? ' encaissement' : ' prestation') + (m.nb > 1 ? 's' : '') + (m.payees ? ' · panier moyen ' + euros(m.ca / m.payees) : '')));
   d.appendChild(l1);
   if (aPrec) {
     const e = pct(m.ca, p.ca);
@@ -1497,7 +1500,7 @@ function lignesRecettes() {
 const periodeRecettes = () => ($('recMois').value === '' ? 'année ' : MOIS[Number($('recMois').value)].toLowerCase() + ' ') + $('recAnnee').value;
 function afficherRecettes() {
   const sa = $('recAnnee'), sm = $('recMois');
-  const annees = Array.from(new Set(D.journal.map(anneeDe).concat(D.annees || [], [D.annee]))).sort((a, b) => b - a);
+  const annees = Array.from(new Set(D.journal.map(anneeDe).concat(ventes().map(v => Number(String(v.iso).slice(0, 4))), D.annees || [], [D.annee]))).sort((a, b) => b - a);
   const anAvant = sa.value, moisAvant = sm.value;
   sa.innerHTML = ''; annees.forEach(a => sa.appendChild(new Option(a, a)));
   sa.value = anAvant && annees.includes(Number(anAvant)) ? anAvant : String(D.annee);
@@ -1541,10 +1544,11 @@ function exporterRecettes() {
   const nombreFr = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
   const tva = P().tva;
   const htDe = v => v / (1 + (tva || 0) / 100);
-  const csv = [['Date', 'N° de pièce', 'Nature', M('Cliente', 'Client'), 'Détail', 'Montant encaissé TTC (€)'].concat(tva ? ['Montant HT (€)', 'TVA (€)'] : [], ['Mode de règlement', 'Réduction appliquée'])]
-    .concat(lignes.map(r => [r.date, r._num, r.nature || 'Prestation', r.client, r.prestation, r.caApres !== null ? nombreFr(r.caApres) : '']
+  const nat = aVentes();
+  const csv = [['Date', 'N° de pièce'].concat(nat ? ['Nature'] : [], [M('Cliente', 'Client'), nat ? 'Détail' : 'Nature de la prestation', 'Montant encaissé TTC (€)'], tva ? ['Montant HT (€)', 'TVA (€)'] : [], ['Mode de règlement', 'Réduction appliquée'])]
+    .concat(lignes.map(r => [r.date, r._num].concat(nat ? [r.nature || 'Prestation'] : [], [r.client, r.prestation, r.caApres !== null ? nombreFr(r.caApres) : ''])
       .concat(tva ? [r.caApres !== null ? nombreFr(htDe(r.caApres)) : '', r.caApres !== null ? nombreFr(r.caApres - htDe(r.caApres)) : ''] : [], [r.paiement || '', r.libelle || ''])))
-    .concat([['', '', '', '', 'TOTAL', nombreFr(lignes.reduce((s, r) => s + montant(r), 0))]])
+    .concat([['', ''].concat(nat ? [''] : [], ['', 'TOTAL', nombreFr(lignes.reduce((s, r) => s + montant(r), 0))])])
     .concat([[tva ? '' : 'TVA non applicable, art. 293 B du CGI']])
     .map(l => l.map(champ).join(';')).join('\r\n');
   const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
@@ -2295,6 +2299,12 @@ function ajouterVenteLocale(v, total) {
   D.ventes = ventes().concat([{ id: 'local' + uid(), local: true, iso: v.date, date: fr, heure: v.heure ? v.heure.replace(':', ' h ') : '',
     client: v.client, cle: v.client ? norm(v.client) : '', produits: v.lignes.map(l => l.nom + (l.qte > 1 ? ' ×' + l.qte : '')).join(' + '),
     montant: total, paiement: v.paiement || '' }]);
+  if (Number(v.date.slice(0, 4)) === D.annee) {
+    const m = Number(v.date.slice(5, 7)) - 1, r2 = x => Math.round(x * 100) / 100;
+    if (D.mois && D.mois[m]) D.mois[m].ca = r2(D.mois[m].ca + total);
+    D.moisVentes = D.moisVentes || Array(12).fill(0); D.moisVentes[m] = r2((D.moisVentes[m] || 0) + total);
+    const pm = v.paiement || 'Non renseigné'; D.parPaiement = D.parPaiement || {}; D.parPaiement[pm] = r2((D.parPaiement[pm] || 0) + total);
+  }
   if (v.date === D.aujourdHuiIso) {
     D.jour.ca = Math.round((D.jour.ca + total) * 100) / 100;
     D.jourVentes = D.jourVentes || { nb: 0, ca: 0 }; D.jourVentes.nb++; D.jourVentes.ca += total;
@@ -2321,7 +2331,7 @@ function supprimerVente(v) {
   const i = ventes().indexOf(v);
   actionAnnulable('Vente supprimée',
     () => { D.ventes = ventes().filter(x => x !== v); rafraichirApresLocal(); },
-    () => { mettreEnAttente({ action: 'vente_supprimer', uid: uid(), extra: { row: v.row }, resume: 'suppression vente' }); envoyerAttente(); },
+    () => { mettreEnAttente({ action: 'vente_supprimer', uid: uid(), extra: { row: v.row, empreinte: { iso: v.iso, produits: v.produits, montant: v.montant } }, resume: 'suppression vente' }); envoyerAttente(); },
     () => { D.ventes.splice(Math.max(0, i), 0, v); rafraichirApresLocal(); });
 }
 
