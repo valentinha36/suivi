@@ -412,6 +412,7 @@ function maintenant() {
 function nouvelleSaisie() {
   rdvEnCours = null;
   produitsChoisis = {}; construireProduits();
+  choisirOngletSaisie('services'); $('quandChamps').classList.add('cache'); $('quandResume').classList.remove('cache');
   cliente = null; choisis = []; prixManuel = false; offreChoisie = null; paiementChoisi = null;
   $('recherche').value = ''; $('prix').value = '';
   $('prixAuto').classList.add('cache');
@@ -570,6 +571,7 @@ function majResume() {
   else if (offreChoisie && prix) aPayer = Math.max(Math.round((offreChoisie.type === '%' ? prix * (1 - offreChoisie.valeur / 100) : prix - offreChoisie.valeur) * 100) / 100, 0);
   $('encaisser').textContent = euros((prix || choisis.length ? aPayer : 0) + sommeProduits()) + (offreChoisie && !offre && prix ? ' · ' + offreChoisie.nom : '');
   majTotalProduits();
+  majOnglets(); majQuand();
   return aPayer;
 }
 
@@ -2392,11 +2394,30 @@ function appliquerActivite() {
   $('titreSaisie').textContent = titre;
   $('heroBoutonTexte').textContent = titre;
   $('t-nouvelle').setAttribute('aria-label', titre);
-  $('etapeProduits').textContent = s ? '+' : '2';
+  $('titreEtape2').textContent = !s ? 'Produits' : v ? M('Ce qu\'elle prend', 'Ce qu\'il prend') : 'Prestation';
+  $('titreEtape3').textContent = s ? (mod('paiement') ? 'Prix et paiement' : 'Prix') : (mod('paiement') ? 'Paiement' : 'Total');
   $('titreJournee').textContent = s && !v ? 'Prestations du jour' : 'Encaissements du jour';
   $('menuTarifsTexte').textContent = !v ? 'Prestations, options et prix' : !s ? 'Catalogue de produits et prix' : 'Prestations, options et produits';
   $('menuTarifsTitre').textContent = v ? (s ? 'Tarifs et produits' : 'Mes produits') : 'Tarifs';
 }
+
+/* ---------- Saisie : onglets Prestations / Produits et date repliée ---------- */
+function choisirOngletSaisie(o) {
+  document.body.classList.toggle('onglet-produits', o === 'produits');
+  $('ongletServices').classList.toggle('on', o !== 'produits');
+  $('ongletProduits').classList.toggle('on', o === 'produits');
+}
+function majOnglets() {
+  const nS = choisis.length, nP = produitsLignes().reduce((s, l) => s + l.qte, 0);
+  $('nbServices').textContent = nS ? String(nS) : '';
+  $('nbProduits').textContent = nP ? String(nP) : '';
+}
+function majQuand() {
+  const d = $('date').value, h = $('heure').value;
+  const jour = !d ? '' : d === isoAujourdhui() ? 'Aujourd\'hui' : d === isoPlus(isoAujourdhui(), -1) ? 'Hier' : jourLong(d).replace(/^./, c => c.toUpperCase());
+  $('quandTexte').textContent = '📅 ' + jour + (mod('heure') && h ? ' à ' + h.replace(':', ' h ') : '');
+}
+function ouvrirQuand() { $('quandChamps').classList.remove('cache'); $('quandResume').classList.add('cache'); }
 
 /* ======================= ERGONOMIE ET DESIGN ======================= */
 

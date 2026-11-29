@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
 <header class="appbar">
@@ -155,25 +155,30 @@
         </div>
       </div>
 
-      <div class="bloc m-services">
-        <h2 class="titre-bloc"><span class="etape">2</span>Prestation</h2>
-        <div id="prestations" class="grille"></div>
-        <h3 class="sous-titre m-options">Options</h3>
-        <div id="options" class="grille options m-options"></div>
-        <div id="blocDeplacement" class="cache">
-          <h3 class="sous-titre">À domicile</h3>
-          <div id="choixDeplacement" class="grille options"></div>
+      <div class="bloc">
+        <h2 class="titre-bloc"><span class="etape">2</span><span id="titreEtape2">Prestation</span></h2>
+        <div class="segment segment-saisie m-mixte" role="tablist" aria-label="Prestations ou produits">
+          <button id="ongletServices" class="on" onclick="choisirOngletSaisie('services')">Prestations<i id="nbServices"></i></button>
+          <button id="ongletProduits" onclick="choisirOngletSaisie('produits')">Produits<i id="nbProduits"></i></button>
+        </div>
+        <div id="zoneServices" class="m-services">
+          <div id="prestations" class="grille"></div>
+          <h3 class="sous-titre m-options">Options</h3>
+          <div id="options" class="grille options m-options"></div>
+          <div id="blocDeplacement" class="cache">
+            <h3 class="sous-titre">À domicile</h3>
+            <div id="choixDeplacement" class="grille options"></div>
+          </div>
+        </div>
+        <div id="zoneProduits" class="m-ventes">
+          <div id="produitsSaisie" class="liste-produits"></div>
+          <p class="discret cache" id="produitsVide" style="margin-bottom:0">Ajoute d'abord tes produits et leurs prix : Plus → Tarifs et produits.</p>
         </div>
       </div>
 
-      <div class="bloc m-ventes">
-        <h2 class="titre-bloc"><span class="etape" id="etapeProduits">+</span>Produits vendus</h2>
-        <div id="produitsSaisie" class="liste-produits"></div>
-        <p class="discret cache" id="produitsVide" style="margin-bottom:0">Ajoute d'abord tes produits et leurs prix : Plus → Tarifs et produits.</p>
-      </div>
-
       <div class="bloc">
-        <h2 class="titre-bloc"><span class="etape">3</span>Prix<span class="m-paiement">&nbsp;et paiement</span></h2>
+        <h2 class="titre-bloc"><span class="etape">3</span><span id="titreEtape3">Prix et paiement</span></h2>
+        <div class="etiquette m-mixte" style="margin-top:0">Prix des prestations</div>
         <div class="total m-services">
           <input type="number" id="prix" inputmode="decimal" placeholder="0" oninput="prixModifie()" aria-label="Prix">
           <span class="euro-grand">€</span>
@@ -188,13 +193,13 @@
         </div>
         <h3 class="sous-titre m-paiement">Payé comment ?</h3>
         <div id="choixPaiement" class="paiements m-paiement"></div>
-      </div>
-
-      <div class="bloc">
-        <h2 class="titre-bloc"><span class="etape">4</span>Quand ?</h2>
-        <div class="quand">
+        <div class="quand-resume" id="quandResume">
+          <span id="quandTexte">Aujourd'hui</span>
+          <button class="lien" onclick="ouvrirQuand()">Changer</button>
+        </div>
+        <div class="quand cache" id="quandChamps">
           <input type="date" id="date" onchange="majResume()" aria-label="Date">
-          <input type="time" id="heure" class="m-heure" aria-label="Heure">
+          <input type="time" id="heure" class="m-heure" oninput="majQuand()" aria-label="Heure">
         </div>
       </div>
 
@@ -662,6 +667,6 @@
   </button>
 </nav>
 <div id="msg" class="msg" role="status"></div>
-<script src="app.js?v=39"></script>
+<script src="app.js?v=40"></script>
 </body>
 </html>

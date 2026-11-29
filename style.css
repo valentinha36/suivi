@@ -681,6 +681,16 @@ body.sans-ventes .m-ventes, body.sans-services .m-services, body:not(.activite-m
 .total-produits:empty { display: none; }
 .carte-vente .ligne1 .ico { color: var(--rose); }
 
+/* ---------- Saisie en 3 étapes ---------- */
+.segment-saisie { display: flex; margin-bottom: 14px; }
+.segment-saisie button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.segment-saisie i { font-style: normal; font-size: 11px; font-weight: 800; min-width: 18px; height: 18px; line-height: 18px; border-radius: 9px; background: var(--rose); color: var(--carte); padding: 0 5px; }
+.segment-saisie i:empty { display: none; }
+body.activite-mixte:not(.onglet-produits) #zoneProduits, body.activite-mixte.onglet-produits #zoneServices { display: none; }
+.quand-resume { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--trait); font-size: 15px; font-weight: 600; color: var(--texte-2); }
+.quand-resume .lien { padding: 0; min-height: 0; }
+#quandChamps { margin-top: 16px; }
+
 /* ---------- Thème SoRyo (noir, anthracite, crème) ---------- */
 body.theme-soryo .msg-annuler { color: #e9dfc8; }
 @media (prefers-color-scheme: dark) {
