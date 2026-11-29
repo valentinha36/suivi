@@ -2861,19 +2861,26 @@ const PARENT_ECRAN = {
   fiche: 'clientes', recettes: 'bilan', stats: 'bilan', historique: 'bilan', achats: 'bilan',
   reglages: 'plus', import: 'plus', abonnement: 'plus', tarifs: 'plus', offres: 'plus',
 };
-let retourInstalle = false, quitterArme = false;
+/* Chrome ignore les étapes d'historique ajoutées sans que l'on ait touché l'écran : on les ajoute donc
+   une par une, à chaque toucher, jusqu'à PALIERS_MAX d'avance. Chaque appui sur retour en consomme une. */
+const PALIERS_MAX = 4;
+let retourInstalle = false, palier = 0, ignorerPop = false;
+function ajouterPalier() {
+  if (palier >= PALIERS_MAX) return;
+  try { history.pushState({ soryo: palier + 1 }, ''); palier++; } catch (e) { /* historique indisponible */ }
+}
 function installerRetour() {
   if (retourInstalle) return;
   retourInstalle = true;
-  try { history.replaceState({ soryo: 'base' }, ''); history.pushState({ soryo: 'palier' }, ''); } catch (e) { return; }
-  window.addEventListener('popstate', () => {
-    if (retourPrecedent()) { quitterArme = false; history.pushState({ soryo: 'palier' }, ''); return; }
-    // Déjà à l'accueil : un second appui ferme l'application
-    if (quitterArme) { history.back(); return; }
-    quitterArme = true;
-    message('Appuie encore sur retour pour quitter', 2000);
-    history.pushState({ soryo: 'palier' }, '');
-    setTimeout(() => { quitterArme = false; }, 2000);
+  try { history.replaceState({ soryo: 0 }, ''); } catch (e) { return; }
+  ['click', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, ajouterPalier, true));
+  window.addEventListener('popstate', e => {
+    palier = (e.state && typeof e.state.soryo === 'number') ? e.state.soryo : 0;
+    if (ignorerPop) { ignorerPop = false; return; }
+    if (retourPrecedent()) return;
+    // Déjà à l'accueil : on revient au bas de l'historique, le prochain appui ferme l'application
+    message('Appuie encore sur retour pour quitter', 2500);
+    if (palier > 0) { ignorerPop = true; history.go(-palier); }
   });
 }
 /** Fait l'action « précédent » ; renvoie false si l'on est déjà tout en haut (accueil, rien d'ouvert). */
