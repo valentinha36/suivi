@@ -233,7 +233,7 @@
       <button class="puce m-fidelite" data-f="offre">Fidélité au prochain passage</button>
       <button class="puce" data-f="anniv">Anniversaire ce mois</button>
       <button class="puce" data-f="absente" data-mot="Pas venue depuis 2 mois|Pas venu depuis 2 mois">Pas venue depuis 2 mois</button>
-      <button class="puce" data-f="regulieres">Fidèles (5 passages et +)</button>
+      <button class="puce m-services" data-f="regulieres">Fidèles (5 passages et +)</button>
     </div>
     <div class="trier">
       <label for="tri">Trier</label>
@@ -247,7 +247,7 @@
     </div>
     <p id="nbClientes" class="discret"></p>
     <div id="listeClientes"></div>
-    <p class="discret"><span data-mot="Touche une cliente|Touche un client">Touche une cliente</span> pour voir sa fiche. Glisse vers la droite : nouvelle prestation ; vers la gauche : appeler ou SMS.<span class="m-fidelite"> Les ronds = passages depuis le <span class="debutOffre"></span>.</span></p>
+    <p class="discret"><span data-mot="Touche une cliente|Touche un client">Touche une cliente</span> pour voir sa fiche. Glisse vers la droite : <span class="txtNouvelle">nouvelle prestation</span> ; vers la gauche : appeler ou SMS.<span class="m-fidelite"> Les ronds = passages depuis le <span class="debutOffre"></span>.</span></p>
   </section>
 
   <!-- ============ FICHE CLIENTE ============ -->
@@ -257,10 +257,10 @@
       <div class="fiche-nom" id="ficheNom"></div>
       <div class="ligne2" id="ficheSous"></div>
       <div class="points" id="fichePoints"></div>
-      <div class="ligne2" id="ficheFidelite"></div>
+      <div class="ligne2 m-fidelite" id="ficheFidelite"></div>
     </div>
     <div class="stats">
-      <div class="stat">Passages<b id="fichePassages">0</b></div>
+      <div class="stat"><span id="lblPassages">Passages</span><b id="fichePassages">0</b></div>
       <div class="stat">Total dépensé<b id="ficheCa">0 €</b></div>
     </div>
     <button class="gros" onclick="prestationPourFiche()"><span id="ficheBoutonTexte">Nouvelle prestation</span> pour <span id="ficheNomBouton"></span></button>
@@ -327,7 +327,7 @@
       </button>
       <button class="menu-ligne" onclick="vue('stats')">
         <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"></path><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"></path></svg></span>
-        <span class="menu-texte"><b>Statistiques <span data-mot="clientes|clients">clientes</span></b><small>Prestations phares, fidélité, meilleurs <span data-mot="clientes|clients">clientes</span></small></span>
+        <span class="menu-texte"><b>Statistiques <span data-mot="clientes|clients">clientes</span></b><small id="sousStats">Prestations phares, fidélité, meilleurs <span data-mot="clientes|clients">clientes</span></small></span>
         <span class="chevron">›</span>
       </button>
       <button class="menu-ligne m-achats" onclick="vue('achats')">
@@ -434,7 +434,7 @@
     <div id="stMeilleures"></div>
     <h2 class="titre-section m-services q-services">Rapport par heure de travail</h2>
     <div id="stRentabilite" class="carte m-services q-services"></div>
-    <h2 class="titre-section">Nombre de visites par personne</h2>
+    <h2 class="titre-section" id="titreFrequence">Nombre de visites par personne</h2>
     <div id="stFrequence" class="carte"></div>
     <h2 class="titre-section">Jours les plus chargés</h2>
     <div id="stJours" class="carte"></div>
@@ -680,6 +680,6 @@
   </button>
 </nav>
 <div id="msg" class="msg" role="status"></div>
-<script src="app.js?v=42"></script>
+<script src="app.js?v=43"></script>
 </body>
 </html>

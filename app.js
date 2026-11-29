@@ -389,7 +389,8 @@ function afficherAccueil() {
   const l1 = el('div', 'ligne1'); l1.appendChild(el('span', '', icone() + ' ' + ((D.reglages && D.reglages.nomSalon) || 'Mon salon')));
   info.appendChild(l1);
   info.appendChild(el('div', 'ligne2', [D.reglages && D.reglages.metier, D.clientes.length + ' ' + M('cliente', 'client') + (D.clientes.length > 1 ? 's' : ''),
-    D.journal.length + ' prestation' + (D.journal.length > 1 ? 's' : '') + ' enregistrée' + (D.journal.length > 1 ? 's' : '')].filter(Boolean).join(' · ')));
+    aServices() ? D.journal.length + ' prestation' + (D.journal.length > 1 ? 's' : '') : '',
+    aVentes() ? ventes().length + ' vente' + (ventes().length > 1 ? 's' : '') : ''].filter(Boolean).join(' · ')));
   $('lienRecommander').href = lienSms('', 'Je te conseille SoRyo, l\'application pour suivre tes clients (fidélité automatique, agenda, rappels SMS, bilan). 30 jours gratuits : ' + location.origin + location.pathname.replace(/[^/]*$/, '') + 'inscription.html');
 }
 
@@ -430,9 +431,9 @@ function nouvelleSaisie() {
 }
 
 function infoCliente(c) {
-  if (!c.total) return M('nouvelle cliente', 'nouveau client');
+  if (!c.total && !(aVentes() && achatsDe(c.cle))) return M('nouvelle cliente', 'nouveau client');
   const reste = D.passagesPourOffre - (c.depuis % D.passagesPourOffre);
-  return c.total + ' passage' + (c.total > 1 ? 's' : '') + (reste === 1 && fideliteActive() ? ' · 🎁 ' + RED() + ' cette fois !' : '');
+  return compteClient(c) + (reste === 1 && fideliteActive() ? ' · 🎁 ' + RED() + ' cette fois !' : '');
 }
 
 function filtrerClientes() {
@@ -666,7 +667,18 @@ const dateNum = s => { const m = String(s || '').match(/^(\d{2})\/(\d{2})\/(\d{4
 const RED = () => '−' + ((D && D.reductionFidelite) || 50).toLocaleString('fr-FR') + ' %';
 const TAUX = () => ((D && D.reductionFidelite) || 50) / 100;
 /* ---------- Modules, métier et vocabulaire (onglet Réglages du Google Sheet) ---------- */
-const mod = k => !(D && D.reglages && D.reglages.modules && D.reglages.modules[k] === false);
+const SANS_VENTE_SEULE = ['fidelite', 'offres', 'options'];
+const mod = k => !(D && D.reglages && ((D.reglages.activite === 'vente' && SANS_VENTE_SEULE.includes(k)) || (D.reglages.modules && D.reglages.modules[k] === false)));
+/** Nombre d'achats de produits d'un client. */
+const achatsDe = cle => ventes().filter(v => v.cle === cle).length;
+/** « 8 passages », « 2 achats » ou « 8 passages · 2 achats » selon l'activité. */
+function compteClient(c) {
+  const p = aServices() ? c.total : 0, a = aVentes() ? achatsDe(c.cle) : 0, parts = [];
+  if (aServices() && (p || !a)) parts.push(p + ' passage' + (p > 1 ? 's' : ''));
+  if (a || !aServices()) parts.push(a + ' achat' + (a > 1 ? 's' : ''));
+  return parts.join(' · ');
+}
+const libelleNouvelle = () => !aServices() ? 'Nouvelle vente' : aVentes() ? 'Nouvel encaissement' : 'Nouvelle prestation';
 // « Client » et « Mixte » utilisent le masculin (forme neutre en français), « Cliente » le féminin
 const estClient = () => !!(D && D.reglages && (D.reglages.mot === 'Client' || D.reglages.mot === 'Mixte'));
 const iconeClients = () => { const m = D && D.reglages && D.reglages.mot; return m === 'Cliente' ? '👩' : m === 'Client' ? '👨' : '👥'; };
@@ -782,7 +794,7 @@ function afficherClientes() {
     if (prochesOffre(c)) l1.appendChild(el('span', 'badge', '🎁 ' + RED() + ' au prochain'));
     else l1.appendChild(el('span', 'chevron', '›'));
     corps.appendChild(l1);
-    const infos = [c.total + ' passage' + (c.total > 1 ? 's' : '')];
+    const infos = [compteClient(c)];
     if (c.derniere) infos.push('vue le ' + c.derniere);
     if (c.anniversaire) infos.push('🎂 ' + c.anniversaire);
     if (c.ca) infos.push(euros(c.ca));
@@ -794,7 +806,7 @@ function afficherClientes() {
       { txt: 'Appeler', ico: 'tel', href: 'tel:' + tel, cls: 'appel' },
       { txt: 'SMS', ico: 'message', href: 'sms:' + tel + '?&body=' + encodeURIComponent('Bonjour ' + prenom(c.nom) + ', ') },
     ] : [];
-    box.appendChild(glissable(k, gauche, { txt: 'Nouvelle prestation', ico: 'plus', action: () => prestationPour(c) }));
+    box.appendChild(glissable(k, gauche, { txt: libelleNouvelle(), ico: 'plus', action: () => prestationPour(c) }));
   });
 }
 
@@ -816,7 +828,8 @@ function ouvrirFiche(cle, rafraichissement) {
   const reste = D.passagesPourOffre - (c.depuis % D.passagesPourOffre);
   $('ficheFidelite').textContent = !fideliteActive() ? 'Offre fidélité ' + (D.fidelite.etat === 'pause' ? 'en pause' : 'arrêtée') + '.'
     : reste === 1 ? '🎁 ' + RED() + ' à sa prochaine visite !' : 'Encore ' + reste + ' passages avant ' + RED() + '.';
-  $('fichePassages').textContent = c.total;
+  $('lblPassages').textContent = aServices() ? 'Passages' : 'Achats';
+  $('fichePassages').textContent = aServices() ? c.total : achatsDe(cle);
   $('ficheCa').textContent = euros(c.ca);
   if (!rafraichissement) {
     $('fichePrenom').value = c.nom;
@@ -829,11 +842,12 @@ function ouvrirFiche(cle, rafraichissement) {
 
   const h = $('ficheHistorique'); h.innerHTML = '';
   const lignes = D.journal.filter(r => r.cle === cle).reverse();
-  if (!lignes.length) h.appendChild(el('p', 'discret', 'Aucune prestation enregistrée.'));
+  if (!lignes.length && aServices()) h.appendChild(el('p', 'discret', 'Aucune prestation enregistrée.'));
   lignes.forEach(r => h.appendChild(carteSaisie(r, false)));
   if (c.total > lignes.length) boutonAnneesPrecedentes(h, () => ouvrirFiche(cle, true));
   const achatsC = ventes().filter(v => v.cle === cle).reverse();
-  if (achatsC.length) { h.appendChild(el('h3', 'sous-titre', 'Produits achetés')); achatsC.forEach(v => h.appendChild(carteVente(v, false))); }
+  if (achatsC.length) { if (aServices()) h.appendChild(el('h3', 'sous-titre', 'Produits achetés')); achatsC.forEach(v => h.appendChild(carteVente(v, false))); }
+  else if (!aServices()) h.appendChild(el('p', 'discret', 'Aucun achat enregistré.'));
   if (!rafraichissement) vue('fiche');
 }
 
@@ -1325,24 +1339,26 @@ function afficherBilan() {
   $('carteObjectif').classList.toggle('cache', !P().objectif);
   if (P().objectif) jauge($('carteObjectif'), '🎯 Objectif de ' + MOIS[moisCourant].toLowerCase(), caMois, P().objectif,
     euros(caMois) + ' sur ' + euros(P().objectif) + (caMois < P().objectif ? ' · encore ' + euros(P().objectif - caMois) : ' · objectif atteint 🎉'));
-  $('carteSeuil').classList.toggle('cache', !P().seuil);
+  $('carteSeuil').classList.toggle('cache', !(aServices() && P().seuil));
   const caSeuil = aVentes() ? ts : r2(totalTout);
-  if (P().seuil) jauge($('carteSeuil'), '📈 Plafond ' + (aVentes() ? 'prestations ' : 'micro-entreprise ') + D.annee, caSeuil, P().seuil,
+  if (aServices() && P().seuil) jauge($('carteSeuil'), '📈 Plafond ' + (aVentes() ? 'prestations ' : 'micro-entreprise ') + D.annee, caSeuil, P().seuil,
     euros(caSeuil) + ' sur ' + euros(P().seuil) + (caSeuil / P().seuil >= 0.8 ? ' · ⚠️ attention, le plafond approche' : ''), 0.8);
   $('carteSeuilVente').classList.toggle('cache', !(aVentes() && P().seuilVente));
   if (aVentes() && P().seuilVente) jauge($('carteSeuilVente'), '📈 Plafond ventes ' + D.annee, tv, P().seuilVente,
     euros(tv) + ' sur ' + euros(P().seuilVente) + (tv / P().seuilVente >= 0.8 ? ' · ⚠️ attention, le plafond approche' : ''), 0.8);
   const cu = $('carteUrssaf'); cu.innerHTML = '';
   const tauxS = (P().urssaf || 0) / 100, tauxV = (P().urssafVente || 0) / 100;
-  cu.classList.toggle('cache', !(P().urssaf || (aVentes() && P().urssafVente)));
-  if (P().urssaf || (aVentes() && P().urssafVente)) {
+  const mixte = aServices() && aVentes();
+  const avecCotis = (aServices() && P().urssaf) || (aVentes() && P().urssafVente);
+  cu.classList.toggle('cache', !avecCotis);
+  if (avecCotis) {
     const vMois = (D.moisVentes || [])[moisCourant] || 0, sMois = caMois - vMois;
-    const cotis = (s, v) => aVentes() ? s * tauxS + v * tauxV : (s + v) * tauxS;
+    const cotis = (s, v) => mixte ? s * tauxS + v * tauxV : (s + v) * (aServices() ? tauxS : tauxV);
     const l = el('div', 'ligne1'); l.appendChild(el('span', '', '🏛️ Cotisations à mettre de côté'));
-    l.appendChild(el('span', '', aVentes() ? '' : P().urssaf.toLocaleString('fr-FR') + ' %'));
+    l.appendChild(el('span', '', mixte ? '' : (aServices() ? P().urssaf : P().urssafVente).toLocaleString('fr-FR') + ' %'));
     cu.appendChild(l);
     cu.appendChild(el('div', 'ligne2', 'Ce mois-ci : ' + euros(cotis(sMois, vMois)) + ' · depuis janvier : ' + euros(cotis(ts, tv))));
-    if (aVentes()) cu.appendChild(el('div', 'ligne2', 'À déclarer séparément à l\'URSSAF. Ce mois-ci : prestations ' + euros(sMois) + ' · ventes ' + euros(vMois) + '.'));
+    if (mixte) cu.appendChild(el('div', 'ligne2', 'À déclarer séparément à l\'URSSAF. Ce mois-ci : prestations ' + euros(sMois) + ' · ventes ' + euros(vMois) + '.'));
     cu.appendChild(el('div', 'ligne2', 'Estimation sur le chiffre d\'affaires encaissé. Le montant exact est celui de ta déclaration URSSAF.'));
   }
 
@@ -1512,10 +1528,12 @@ function boutonAnneesPrecedentes(zone, ensuite) {
 function afficherHistorique() {
   const q = norm($('rechercheHisto').value);
   const box = $('recentes'); box.innerHTML = '';
-  let liste = D.journal.slice().sort((a, b) => cleTri(b).localeCompare(cleTri(a)));
+  let liste = (aServices() ? D.journal : []).concat(aVentes() ? ventes().map(v => Object.assign(venteCommeLigne(v), { _v: v })) : [])
+    .sort((a, b) => cleTri(b).localeCompare(cleTri(a)));
+  const quoi = !aVentes() ? 'une prestation' : !aServices() ? 'un produit' : 'une prestation, un produit';
   if (!q) {
     liste = liste.slice(0, 20);
-    $('histoResume').textContent = liste.length ? 'Les ' + liste.length + ' dernières saisies. Cherche un nom, une prestation, une date (ex. 03/2026 ou mars 2026) ou un montant.' : '';
+    $('histoResume').textContent = liste.length ? 'Les ' + liste.length + ' dernières saisies. Cherche un nom, ' + quoi + ', une date (ex. 03/2026 ou mars 2026) ou un montant.' : 'Rien d\'enregistré pour l\'instant.';
   } else {
     const num = /^\d+([.,]\d+)?$/.test(q) ? nombre(q) : null;
     liste = liste.filter(r => {
@@ -1527,7 +1545,7 @@ function afficherHistorique() {
       ? liste.length + ' saisie' + (liste.length > 1 ? 's' : '') + ' · ' + euros(total) + ' encaissé' + (liste.length > 60 ? ' · les 60 plus récentes affichées' : '')
       : 'Aucune saisie ne correspond.';
   }
-  liste.slice(0, 60).forEach(r => box.appendChild(carteSaisie(r, true)));
+  liste.slice(0, 60).forEach(r => box.appendChild(r._v ? carteVente(r._v, true) : carteSaisie(r, true)));
   if (q) boutonAnneesPrecedentes(box, afficherHistorique);
 }
 
@@ -1692,7 +1710,7 @@ function afficherStats() {
     g.appendChild(el('span', 'rang', String(i + 1))); g.appendChild(el('span', '', c ? c.nom : parCle[x.k][0].client));
     l1.appendChild(g); l1.appendChild(el('span', '', euros(x.ca)));
     k.appendChild(l1);
-    k.appendChild(el('div', 'ligne2', x.nb + ' passage' + (x.nb > 1 ? 's' : '') + ' · panier moyen ' + euros(x.ca / x.nb) + (c && c.derniere ? ' · vu' + M('e', '') + ' le ' + c.derniere : '')));
+    k.appendChild(el('div', 'ligne2', x.nb + (avecServices() ? ' passage' : ' achat') + (x.nb > 1 ? 's' : '') + ' · panier moyen ' + euros(x.ca / x.nb) + (c && c.derniere ? ' · vu' + M('e', '') + ' le ' + c.derniere : '')));
     if (c) k.onclick = () => ouvrirFiche(c.cle);
     z.appendChild(k);
   });
@@ -1705,8 +1723,11 @@ function afficherStats() {
   if (Object.keys(rent).length) zr.querySelectorAll('.cat .ligne1 span:last-child').forEach(x => { x.textContent = x.textContent.replace(/ · \d+ %$/, ''); });
 
   // Nombre de visites par personne
-  const tranches = { '1 visite': 0, '2 à 4 visites': 0, '5 à 9 visites': 0, '10 visites et plus': 0 };
-  cles.forEach(k => { const n = parCle[k].length; tranches[n === 1 ? '1 visite' : n < 5 ? '2 à 4 visites' : n < 10 ? '5 à 9 visites' : '10 visites et plus']++; });
+  const fois = avecServices() ? 'visite' : 'achat';
+  $('titreFrequence').textContent = 'Nombre ' + (avecServices() ? 'de visites' : 'd\'achats') + ' par personne';
+  const t1 = '1 ' + fois, t2 = '2 à 4 ' + fois + 's', t3 = '5 à 9 ' + fois + 's', t4 = '10 ' + fois + 's et plus';
+  const tranches = { [t1]: 0, [t2]: 0, [t3]: 0, [t4]: 0 };
+  cles.forEach(k => { const n = parCle[k].length; tranches[n === 1 ? t1 : n < 5 ? t2 : n < 10 ? t3 : t4]++; });
   barres($('stFrequence'), tranches, () => '', 'Personne sur cette période.', v => v + ' pers.', true);
 
   // Jours les plus chargés
@@ -2007,6 +2028,7 @@ function afficherReglagesEcran() {
   const b3 = bloc('Fonctions de l\'application');
   b3.appendChild(el('div', 'ligne2', 'Décoche ce dont tu ne te sers pas : l\'application devient plus simple.'));
   (g.modulesListe || []).forEach(m => {
+    if (!aServices() && SANS_VENTE_SEULE.includes(m.cle)) return;
     const l = el('label', 'interrupteur');
     const t = el('span', 'interrupteur-texte'); t.appendChild(el('b', '', m.nom)); t.appendChild(el('small', '', m.aide));
     const c = el('input'); c.type = 'checkbox'; c.checked = regEdition.modules[m.cle] !== false;
@@ -2021,21 +2043,23 @@ function afficherReglagesEcran() {
     'Google Maps → ta fiche → « Demander des avis » → copier le lien. Ajoute le bouton « Avis Google ».');
   champ(b4, 'regRelance', 'Client à relancer après combien de jours sans visite', p.relance || 60, { type: 'number', inputMode: 'numeric', min: 1 },
     'Il apparaît alors dans « À surveiller » sur l\'accueil, avec un bouton pour lui écrire. Aucun SMS n\'est envoyé tout seul : c\'est toi qui décides.');
-  champ(b4, 'regDeplacement', 'Frais de déplacement à domicile (€, facultatif)', p.deplacement, { inputMode: 'decimal' },
+  const b4c = el('div', aServices() ? '' : 'cache'); b4.appendChild(b4c);
+  champ(b4c, 'regDeplacement', 'Frais de déplacement à domicile (€, facultatif)', p.deplacement, { inputMode: 'decimal' },
     'Ajoute un bouton « Déplacement » à la saisie. Vide = pas de bouton.');
 
   // Chiffres
   const b5 = bloc('Mes chiffres');
   champ(b5, 'regObjectif', 'Objectif de chiffre d\'affaires par mois (€, facultatif)', p.objectif, { inputMode: 'decimal' });
-  champ(b5, 'regSeuil', 'Plafond micro-entreprise (€ par an, facultatif)', p.seuil, { inputMode: 'decimal' },
+  const b5c = el('div', aServices() ? '' : 'cache'); b5.appendChild(b5c);
+  champ(b5c, 'regSeuil', 'Plafond micro-entreprise (€ par an, facultatif)', p.seuil, { inputMode: 'decimal' },
     'Alerte quand tu approches du plafond. Vérifie le montant chaque année sur autoentrepreneur.urssaf.fr.');
-  champ(b5, 'regUrssaf', 'Taux de cotisations URSSAF' + (aVentes() ? ' des prestations' : '') + ' (%, facultatif)', p.urssaf, { inputMode: 'decimal', placeholder: 'ex. 21,2' },
+  champ(b5c, 'regUrssaf', 'Taux de cotisations URSSAF' + (aVentes() ? ' des prestations' : '') + ' (%, facultatif)', p.urssaf, { inputMode: 'decimal', placeholder: 'ex. 21,2' },
     'Pour estimer ce qu\'il faut mettre de côté. Ton taux est dans ton espace URSSAF.');
   if (aVentes()) {
-    champ(b5, 'regSeuilVente', 'Plafond des ventes (€ par an, facultatif)', p.seuilVente, { inputMode: 'decimal' },
-      'La vente de produits a son propre plafond, plus élevé. Vérifie-le sur autoentrepreneur.urssaf.fr.');
-    champ(b5, 'regUrssafVente', 'Taux de cotisations des ventes (%, facultatif)', p.urssafVente, { inputMode: 'decimal' },
-      'Plus bas que pour les prestations. Ton taux est dans ton espace URSSAF.');
+    champ(b5, 'regSeuilVente', aServices() ? 'Plafond des ventes (€ par an, facultatif)' : 'Plafond micro-entreprise (€ par an, facultatif)', p.seuilVente, { inputMode: 'decimal' },
+      aServices() ? 'La vente de produits a son propre plafond, plus élevé. Vérifie-le sur autoentrepreneur.urssaf.fr.' : 'Alerte quand tu approches du plafond de la vente de marchandises. Vérifie le montant chaque année sur autoentrepreneur.urssaf.fr.');
+    champ(b5, 'regUrssafVente', aServices() ? 'Taux de cotisations des ventes (%, facultatif)' : 'Taux de cotisations URSSAF (%, facultatif)', p.urssafVente, { inputMode: 'decimal', placeholder: 'ex. 12,3' },
+      aServices() ? 'Plus bas que pour les prestations. Ton taux est dans ton espace URSSAF.' : 'Pour estimer ce qu\'il faut mettre de côté. Ton taux est dans ton espace URSSAF.');
   }
   champ(b5, 'regTva', 'Taux de TVA (%, facultatif)', p.tva, { inputMode: 'decimal', placeholder: 'vide = TVA non applicable' },
     'Laisse vide si tu es en franchise de TVA (cas de la plupart des micro-entreprises) : le livre des recettes indique « TVA non applicable, art. 293 B du CGI ».');
@@ -2261,7 +2285,9 @@ function afficherAbonnement() {
     const o = el('div', 'carte abo-offre');
     o.appendChild(el('div', 'abo-prix', a.prix || ''));
     o.appendChild(el('div', 'ligne2', 'Sans engagement, résiliable à tout moment. Paiement sécurisé par Stripe : ta carte n\'est jamais vue par l\'application.'));
-    ['Clients, fidélité et carte de fidélité', 'Agenda et rappels SMS', 'Bilan, taux horaire et livre des recettes', 'Sauvegarde automatique chaque semaine']
+    (!aVentes() ? ['Clients, fidélité et carte de fidélité', 'Agenda et rappels SMS', 'Bilan, taux horaire et livre des recettes', 'Sauvegarde automatique chaque semaine']
+      : !aServices() ? ['Catalogue de produits et encaissement rapide', 'Fiches clients et historique des achats', 'Bilan, plafond et livre des recettes', 'Sauvegarde automatique chaque semaine']
+      : ['Prestations et ventes au même endroit', 'Clients, fidélité et carte de fidélité', 'Agenda et rappels SMS', 'Bilan séparé prestations / ventes et livre des recettes', 'Sauvegarde automatique chaque semaine'])
       .forEach(t => o.appendChild(el('div', 'abo-point', '✓ ' + t)));
     if (a.lienPaiement) { const b = el('a', 'gros bouton-lien', 'S\'abonner'); b.href = a.lienPaiement; o.appendChild(b); }
     else o.appendChild(el('p', 'discret', 'Le paiement en ligne arrive bientôt. En attendant, contacte la personne qui t\'a donné l\'application.'));
@@ -2442,7 +2468,10 @@ function appliquerActivite() {
   $('titreEtape3').textContent = s ? (mod('paiement') ? 'Prix et paiement' : 'Prix') : (mod('paiement') ? 'Paiement' : 'Total');
   $('titreJournee').textContent = s && !v ? 'Prestations du jour' : 'Encaissements du jour';
   $('menuTarifsTexte').textContent = !v ? 'Prestations, options et prix' : !s ? 'Catalogue de produits et prix' : 'Prestations, options et produits';
-  $('ficheBoutonTexte').textContent = !s ? 'Nouvelle vente' : v ? 'Nouvel encaissement' : 'Nouvelle prestation';
+  $('ficheBoutonTexte').textContent = titre;
+  document.querySelectorAll('.txtNouvelle').forEach(x => { x.textContent = titre.toLowerCase(); });
+  $('sousStats').textContent = !v ? 'Prestations phares, fidélité, meilleurs ' + M('clientes', 'clients')
+    : !s ? 'Produits phares, meilleurs ' + M('clientes', 'clients') + ', jours forts' : 'Prestations et produits phares, fidélité, meilleurs ' + M('clientes', 'clients');
   $('menuTarifsTitre').textContent = v ? (s ? 'Tarifs et produits' : 'Mes produits') : 'Tarifs';
 }
 
