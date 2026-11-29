@@ -314,7 +314,7 @@ function rafraichir() {
 }
 
 /* Écrans et onglet du bas correspondant (les sous-écrans allument leur onglet parent) */
-const ONGLET_DE = { accueil: 'accueil', agenda: 'agenda', nouvelle: 'nouvelle', clientes: 'clientes', fiche: 'clientes', bilan: 'bilan', plus: '', reglages: '', import: '', abonnement: '', tarifs: '', offres: '', achats: '', recettes: 'bilan', stats: 'bilan' };
+const ONGLET_DE = { accueil: 'accueil', agenda: 'agenda', nouvelle: 'nouvelle', clientes: 'clientes', fiche: 'clientes', bilan: 'bilan', plus: '', reglages: '', import: '', abonnement: '', tarifs: '', offres: '', achats: 'bilan', recettes: 'bilan', stats: 'bilan', historique: 'bilan' };
 function vue(v) {
   const avant = vueActive;
   vueActive = v;
@@ -333,6 +333,7 @@ function vue(v) {
   if (v === 'abonnement') afficherAbonnement();
   if (v === 'import') { $('importApercu').innerHTML = ''; const ok = 'contacts' in navigator && 'ContactsManager' in window; $('btnContacts').classList.toggle('cache', !ok); $('contactsIndispo').classList.toggle('cache', ok); }
   if (v === 'stats') afficherStats();
+  if (v === 'historique') afficherHistorique();
   window.scrollTo(0, 0);
 }
 
@@ -742,7 +743,7 @@ function appliquerReglages() {
   fAbs.textContent = M('Pas venue depuis ', 'Pas venu depuis ') + j + ' jours';
   $('recherche').placeholder = 'Tape le prénom…';
   $('rechercheGlobale').placeholder = M('Rechercher une cliente, une prestation…', 'Rechercher un client, une prestation…');
-  if (!mod('achats') && vueActive === 'achats') vue('plus');
+  if (!mod('achats') && vueActive === 'achats') vue('bilan');
 }
 
 const fideliteActive = () => mod('fidelite') && (!D.fidelite || D.fidelite.etat === 'active');
@@ -1256,8 +1257,9 @@ function barres(zone, valeurs, icone, vide, format, garderOrdre) {
 
 function afficherBilan() {
   const jv = D.jourVentes || { nb: 0, ca: 0 };
-  $('jourSous').textContent = [aServices() ? D.jour.nb + ' prestation' + (D.jour.nb > 1 ? 's' : '') : '',
-    aVentes() ? jv.nb + ' vente' + (jv.nb > 1 ? 's' : '') : ''].filter(Boolean).join(' · ');
+  const partsJour = [aServices() && D.jour.nb ? D.jour.nb + ' prestation' + (D.jour.nb > 1 ? 's' : '') : '',
+    aVentes() && jv.nb ? jv.nb + ' vente' + (jv.nb > 1 ? 's' : '') : ''].filter(Boolean);
+  $('jourSous').textContent = partsJour.length ? partsJour.join(' · ') : (aServices() ? '0 prestation' : '0 vente');
   $('jourCa').textContent = euros(D.jour.ca);
   $('titreAnnee').textContent = 'Mois par mois (' + D.annee + ')';
   $('titreBilanAnnee').textContent = 'Bilan ' + D.annee;
@@ -2398,6 +2400,7 @@ function appliquerActivite() {
   $('titreEtape3').textContent = s ? (mod('paiement') ? 'Prix et paiement' : 'Prix') : (mod('paiement') ? 'Paiement' : 'Total');
   $('titreJournee').textContent = s && !v ? 'Prestations du jour' : 'Encaissements du jour';
   $('menuTarifsTexte').textContent = !v ? 'Prestations, options et prix' : !s ? 'Catalogue de produits et prix' : 'Prestations, options et produits';
+  $('ficheBoutonTexte').textContent = !s ? 'Nouvelle vente' : v ? 'Nouvel encaissement' : 'Nouvelle prestation';
   $('menuTarifsTitre').textContent = v ? (s ? 'Tarifs et produits' : 'Mes produits') : 'Tarifs';
 }
 
@@ -2729,7 +2732,7 @@ function lancerVisite(force) {
 }
 
 /* ---------- Transitions entre écrans ---------- */
-const PROFONDEUR = { plus: 1, fiche: 1, recettes: 1, stats: 1, reglages: 2, import: 2, abonnement: 2, tarifs: 2, offres: 2, achats: 2 };
+const PROFONDEUR = { plus: 1, fiche: 1, recettes: 1, stats: 1, historique: 1, achats: 1, reglages: 2, import: 2, abonnement: 2, tarifs: 2, offres: 2 };
 const ORDRE_ONGLETS = ['accueil', 'agenda', 'nouvelle', 'clientes', 'bilan'];
 function sensTransition(de, vers) {
   if (de === vers) return '';

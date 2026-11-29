@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 <header class="appbar">
@@ -91,18 +91,14 @@
     <div id="carteAbo"></div>
     <div id="bienvenue"></div>
     <div id="carteObjectif" class="carte jauge cache"></div>
-    <div class="raccourcis">
-      <button class="raccourci" onclick="vue('clientes')">
-        <span class="raccourci-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.5 3.5 5.2"></path></svg></span>
-        <span data-mot="Clientes|Clients">Clientes</span>
+    <div class="actions-rapides">
+      <button class="action-rapide" onclick="ouvrirRdv()">
+        <span class="raccourci-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"></path></svg></span>
+        <span>Nouveau rendez-vous</span>
       </button>
-      <button class="raccourci m-achats" onclick="vue('achats')">
+      <button class="action-rapide m-achats" onclick="vue('achats')">
         <span class="raccourci-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg></span>
-        Nouvel achat
-      </button>
-      <button class="raccourci" onclick="vue('bilan')">
-        <span class="raccourci-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"></path></svg></span>
-        Bilan
+        <span>Noter un achat</span>
       </button>
     </div>
     <h2 class="titre-section">Rendez-vous du jour</h2>
@@ -267,7 +263,15 @@
       <div class="stat">Passages<b id="fichePassages">0</b></div>
       <div class="stat">Total dépensé<b id="ficheCa">0 €</b></div>
     </div>
-    <button class="gros" onclick="prestationPourFiche()">Nouvelle prestation pour <span id="ficheNomBouton"></span></button>
+    <button class="gros" onclick="prestationPourFiche()"><span id="ficheBoutonTexte">Nouvelle prestation</span> pour <span id="ficheNomBouton"></span></button>
+    <div class="m-fiche"><div class="contact" id="ficheContact">
+        <a class="bouton-contact" id="ficheAppel" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Appeler</a>
+        <a class="bouton-contact" id="ficheSms" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>SMS</a>
+        <a class="bouton-contact cache" id="ficheRelance" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Relancer</a>
+        <a class="bouton-contact cache" id="ficheAvis" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>Avis Google</a>
+        <a class="bouton-contact m-fidelite cache" id="ficheCarte" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>Envoyer sa carte</a>
+        <a class="bouton-contact m-fidelite cache" id="ficheCarteVoir" href="#" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Voir sa carte</a>
+      </div></div>
 
     <h2 class="titre-section"><span class="m-fiche">Coordonnées et notes</span><span class="m-sans-fiche">Prénom</span></h2>
     <div class="carte">
@@ -276,14 +280,7 @@
       <div class="m-fiche">
       <label class="etiquette" for="ficheTel">Téléphone</label>
       <input type="tel" id="ficheTel" placeholder="06 12 34 56 78" inputmode="tel">
-      <div class="contact" id="ficheContact">
-        <a class="bouton-contact" id="ficheAppel" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Appeler</a>
-        <a class="bouton-contact" id="ficheSms" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>SMS</a>
-        <a class="bouton-contact cache" id="ficheRelance" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Relancer</a>
-        <a class="bouton-contact cache" id="ficheAvis" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>Avis Google</a>
-        <a class="bouton-contact m-fidelite cache" id="ficheCarte" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/></svg>Envoyer sa carte</a>
-        <a class="bouton-contact m-fidelite cache" id="ficheCarteVoir" href="#" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Voir sa carte</a>
-      </div>
+      
       <label class="etiquette" for="ficheNomFamille">Nom de famille</label>
       <input type="text" id="ficheNomFamille" placeholder="(facultatif)">
       <label class="etiquette" for="ficheAnniv">Anniversaire (jour/mois)</label>
@@ -317,6 +314,29 @@
       <div class="stat">Prestations<b id="anCaServices">0 €</b></div>
       <div class="stat">Ventes<b id="anCaVentes">0 €</b></div>
     </div>
+    <div class="menu" style="margin-top:10px">
+      <button class="menu-ligne" onclick="vue('recettes')">
+        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"></path><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3M8 7h8M8 11h6"></path></svg></span>
+        <span class="menu-texte"><b>Livre des recettes</b><small>Export pour Excel ou PDF, prêt pour l'URSSAF</small></span>
+        <span class="chevron">›</span>
+      </button>
+      <button class="menu-ligne" onclick="vue('stats')">
+        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"></path><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"></path></svg></span>
+        <span class="menu-texte"><b>Statistiques <span data-mot="clientes|clients">clientes</span></b><small>Prestations phares, fidélité, meilleurs <span data-mot="clientes|clients">clientes</span></small></span>
+        <span class="chevron">›</span>
+      </button>
+      <button class="menu-ligne m-achats" onclick="vue('achats')">
+        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg></span>
+        <span class="menu-texte"><b>Achats et dépenses</b><small>Produits, matériel, charges</small></span>
+        <span class="chevron">›</span>
+      </button>
+      <button class="menu-ligne" onclick="vue('historique')">
+        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5M12 7v5l3 2"></path></svg></span>
+        <span class="menu-texte"><b>Historique</b><small>Toutes les saisies, avec recherche</small></span>
+        <span class="chevron">›</span>
+      </button>
+    </div>
+    <h2 class="titre-section">Activité</h2>
     <div class="stats">
       <div class="stat"><span id="lblNb">Prestations</span><b id="anNb">0</b></div>
       <div class="stat">Panier moyen<b id="anPanier">0 €</b></div>
@@ -329,18 +349,7 @@
       <div class="graph-detail" id="graphDetail"></div>
       <div class="ligne2" id="graphCompare"></div>
     </div>
-    <div class="menu" style="margin-top:10px">
-      <button class="menu-ligne" onclick="vue('recettes')">
-        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"></path><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3M8 7h8M8 11h6"></path></svg></span>
-        <span class="menu-texte"><b>Livre des recettes</b><small>Export pour Excel ou PDF, prêt pour l'URSSAF</small></span>
-        <span class="chevron">›</span>
-      </button>
-      <button class="menu-ligne" onclick="vue('stats')">
-        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"></path><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"></path></svg></span>
-        <span class="menu-texte"><b>Statistiques <span data-mot="clientes|clients">clientes</span></b><small>Prestations phares, fidélité, meilleurs <span data-mot="clientes|clients">clientes</span></small></span>
-        <span class="chevron">›</span>
-      </button>
-    </div>
+    <h2 class="titre-section titre-micro">Micro-entreprise</h2>
     <div id="carteSeuil" class="carte jauge cache"></div>
     <div id="carteSeuilVente" class="carte jauge cache"></div>
     <div id="carteUrssaf" class="carte cache"></div>
@@ -352,7 +361,13 @@
     <div class="table-boite">
       <table><thead><tr><th>Mois</th><th class="n">Encaissé</th><th class="n m-achats">Dépensé</th><th class="n m-achats">Reste</th></tr></thead><tbody id="tableMois"></tbody></table>
     </div>
-    <h2 class="titre-section">Historique</h2>
+  </section>
+
+  <!-- ============ HISTORIQUE ============ -->
+  <section id="v-historique" class="cache">
+    <button class="lien retour" onclick="vue('bilan')">← Bilan</button>
+    <h1 class="titre-ecran">Historique</h1>
+    
     <div class="champ-recherche">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
       <input type="search" id="rechercheHisto" placeholder="Nom, prestation, date, montant…" oninput="afficherHistorique()" aria-label="Rechercher dans l'historique" autocomplete="off">
@@ -419,27 +434,8 @@
   <section id="v-plus" class="cache">
     <h1 class="titre-ecran">Plus</h1>
     <div class="carte salon-carte" id="infoSalon"></div>
+    <h2 class="titre-section">Mon activité</h2>
     <div class="menu">
-      <button class="menu-ligne cache" id="menuAbo" onclick="vue('abonnement')">
-        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><path d="M2.5 10h19M6.5 15h4"></path></svg></span>
-        <span class="menu-texte"><b>Mon abonnement</b><small>Essai, paiement, factures</small></span>
-        <span class="chevron">›</span>
-      </button>
-      <button class="menu-ligne" onclick="vue('reglages')">
-        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg></span>
-        <span class="menu-texte"><b>Réglages</b><small>Nom, métier, couleur, fonctions, code</small></span>
-        <span class="chevron">›</span>
-      </button>
-      <button class="menu-ligne" onclick="vue('bilan')">
-        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"></path></svg></span>
-        <span class="menu-texte"><b>Bilan</b><small>Chiffre d'affaires, graphique, historique</small></span>
-        <span class="chevron">›</span>
-      </button>
-      <button class="menu-ligne" onclick="vue('import')">
-        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg></span>
-        <span class="menu-texte"><b>Importer mes <span data-mot="clientes|clients">clientes</span></b><small>Depuis les contacts du téléphone ou un fichier</small></span>
-        <span class="chevron">›</span>
-      </button>
       <button class="menu-ligne" onclick="vue('tarifs')">
         <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg></span>
         <span class="menu-texte"><b id="menuTarifsTitre">Tarifs</b><small id="menuTarifsTexte">Prestations, options et prix</small></span>
@@ -450,29 +446,22 @@
         <span class="menu-texte"><b>Offres et fidélité</b><small>Réductions, anniversaires, parrainage</small></span>
         <span class="chevron">›</span>
       </button>
-<button class="menu-ligne" onclick="vue('recettes')">
-        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"></path><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3M8 7h8M8 11h6"></path></svg></span>
-        <span class="menu-texte"><b>Livre des recettes</b><small>Export pour Excel ou PDF, prêt pour l'URSSAF</small></span>
+      <button class="menu-ligne" onclick="vue('import')">
+        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg></span>
+        <span class="menu-texte"><b>Importer mes <span data-mot="clientes|clients">clientes</span></b><small>Depuis les contacts du téléphone ou un fichier</small></span>
         <span class="chevron">›</span>
       </button>
-      <button class="menu-ligne" onclick="vue('stats')">
-        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9v9z"></path><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"></path></svg></span>
-        <span class="menu-texte"><b>Statistiques <span data-mot="clientes|clients">clientes</span></b><small>Prestations phares, fidélité, meilleurs <span data-mot="clientes|clients">clientes</span></small></span>
+    </div>
+    <h2 class="titre-section">Mon compte</h2>
+    <div class="menu">
+      <button class="menu-ligne" onclick="vue('reglages')">
+        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg></span>
+        <span class="menu-texte"><b>Réglages</b><small>Nom, métier, couleur, fonctions, code</small></span>
         <span class="chevron">›</span>
       </button>
-      <button class="menu-ligne m-achats" onclick="vue('achats')">
-        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg></span>
-        <span class="menu-texte"><b>Achats et dépenses</b><small>Produits, matériel, charges</small></span>
-        <span class="chevron">›</span>
-      </button>
-      <a class="menu-ligne" id="lienRecommander" href="#">
-        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg></span>
-        <span class="menu-texte"><b>Recommander l'application</b><small>Envoyer le lien gratuit à une collègue</small></span>
-        <span class="chevron">›</span>
-      </a>
-      <button class="menu-ligne" onclick="lancerVisite(true)">
-        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>
-        <span class="menu-texte"><b>Revoir la visite guidée</b><small>Les 3 gestes à connaître</small></span>
+      <button class="menu-ligne cache" id="menuAbo" onclick="vue('abonnement')">
+        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><path d="M2.5 10h19M6.5 15h4"></path></svg></span>
+        <span class="menu-texte"><b>Mon abonnement</b><small>Essai, paiement, factures</small></span>
         <span class="chevron">›</span>
       </button>
       <button class="menu-ligne" onclick="verrouiller()">
@@ -481,6 +470,20 @@
         <span class="chevron">›</span>
       </button>
     </div>
+    <h2 class="titre-section">Aide et partage</h2>
+    <div class="menu">
+      <button class="menu-ligne" onclick="lancerVisite(true)">
+        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span>
+        <span class="menu-texte"><b>Revoir la visite guidée</b><small>Les 3 gestes à connaître</small></span>
+        <span class="chevron">›</span>
+      </button>
+      <a class="menu-ligne" id="lienRecommander" href="#">
+        <span class="menu-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg></span>
+        <span class="menu-texte"><b>Recommander l'application</b><small>Envoyer le lien gratuit à une collègue</small></span>
+        <span class="chevron">›</span>
+      </a>
+    </div>
+    <p class="discret" style="text-align:center;margin-top:18px">Livre des recettes, statistiques et achats sont dans l'onglet <b>Bilan</b>.</p>
   </section>
 
   <!-- ============ RÉGLAGES ============ -->
@@ -562,7 +565,7 @@
 
   <!-- ============ ACHATS ============ -->
   <section id="v-achats" class="cache">
-    <button class="lien retour" onclick="vue('plus')">← Plus</button>
+    <button class="lien retour" onclick="vue('bilan')">← Bilan</button>
     <h1 class="titre-ecran">Nouvel achat</h1>
     <p class="discret" style="margin-top:-4px">Montants TTC (ce que tu as payé, TVA comprise).</p>
     <div class="carte">
@@ -667,6 +670,6 @@
   </button>
 </nav>
 <div id="msg" class="msg" role="status"></div>
-<script src="app.js?v=40"></script>
+<script src="app.js?v=41"></script>
 </body>
 </html>
