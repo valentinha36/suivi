@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
 <header class="appbar">
@@ -305,12 +305,17 @@
   <!-- ============ BILAN ============ -->
   <section id="v-bilan" class="cache">
     <h1 class="titre-ecran" id="titreBilanAnnee">Bilan</h1>
-    <div class="stats stats-annee">
-      <div class="stat vedette">Encaissé (TTC)<b id="anCa">0 €</b></div>
-      <div class="stat m-achats">Dépensé (TTC)<b id="anAchats">0 €</b></div>
+    <div class="segment segment-nature m-mixte" id="natureBilan" role="tablist" aria-label="Chiffres à afficher">
+      <button data-n="tout" class="on" onclick="choisirNature('tout')">Tout</button>
+      <button data-n="services" onclick="choisirNature('services')">Prestations</button>
+      <button data-n="ventes" onclick="choisirNature('ventes')">Ventes</button>
     </div>
-    <div class="stat m-achats stat-large">Il reste (encaissé − dépensé)<b id="anReste">0 €</b></div>
-    <div class="stats m-mixte">
+    <div class="stats stats-annee">
+      <div class="stat vedette"><span id="lblCa">Encaissé (TTC)</span><b id="anCa">0 €</b></div>
+      <div class="stat m-achats q-tout">Dépensé (TTC)<b id="anAchats">0 €</b></div>
+    </div>
+    <div class="stat m-achats q-tout stat-large">Il reste (encaissé − dépensé)<b id="anReste">0 €</b></div>
+    <div class="stats m-mixte q-tout">
       <div class="stat">Prestations<b id="anCaServices">0 €</b></div>
       <div class="stat">Ventes<b id="anCaVentes">0 €</b></div>
     </div>
@@ -341,9 +346,9 @@
       <div class="stat"><span id="lblNb">Prestations</span><b id="anNb">0</b></div>
       <div class="stat">Panier moyen<b id="anPanier">0 €</b></div>
     </div>
-    <div class="stat stat-large m-services">Taux horaire moyen<b id="anTaux">–</b><span class="stat-detail" id="anTauxDetail"></span></div>
+    <div class="stat stat-large m-services q-services">Taux horaire moyen<b id="anTaux">–</b><span class="stat-detail" id="anTauxDetail"></span></div>
     <div class="carte graphique">
-      <div class="ligne1"><span>Encaissé par mois</span></div>
+      <div class="ligne1"><span id="titreGraph">Encaissé par mois</span></div>
       <div class="legende" id="graphLegende"></div>
       <div id="graphMois" class="graph-zone"></div>
       <div class="graph-detail" id="graphDetail"></div>
@@ -353,13 +358,13 @@
     <div id="carteSeuil" class="carte jauge cache"></div>
     <div id="carteSeuilVente" class="carte jauge cache"></div>
     <div id="carteUrssaf" class="carte cache"></div>
-    <h2 class="titre-section m-paiement">Encaissé par mode de paiement</h2>
+    <h2 class="titre-section m-paiement" id="titrePaiements">Encaissé par mode de paiement</h2>
     <div id="paiements" class="carte m-paiement"></div>
-    <h2 class="titre-section m-achats">Dépenses par catégorie</h2>
-    <div id="categories" class="carte m-achats"></div>
+    <h2 class="titre-section m-achats q-tout">Dépenses par catégorie</h2>
+    <div id="categories" class="carte m-achats q-tout"></div>
     <h2 class="titre-section" id="titreAnnee">Par mois</h2>
     <div class="table-boite">
-      <table><thead><tr><th>Mois</th><th class="n">Encaissé</th><th class="n m-achats">Dépensé</th><th class="n m-achats">Reste</th></tr></thead><tbody id="tableMois"></tbody></table>
+      <table><thead><tr><th>Mois</th><th class="n">Encaissé</th><th class="n m-achats q-tout">Dépensé</th><th class="n m-achats q-tout">Reste</th></tr></thead><tbody id="tableMois"></tbody></table>
     </div>
   </section>
 
@@ -409,6 +414,11 @@
       <button class="puce" data-p="12m">12 derniers mois</button>
       <button class="puce" data-p="tout">Depuis le début</button>
     </div>
+    <div class="segment segment-nature segment-stats m-mixte" id="natureStats" role="tablist" aria-label="Chiffres à afficher">
+      <button data-n="tout" class="on" onclick="choisirNature('tout')">Tout</button>
+      <button data-n="services" onclick="choisirNature('services')">Prestations</button>
+      <button data-n="ventes" onclick="choisirNature('ventes')">Ventes</button>
+    </div>
     <div class="stats" style="margin-top:10px">
       <div class="stat"><span data-mot="Clientes venues|Clients venus">Clientes venues</span><b id="stVenues">0</b></div>
       <div class="stat"><span data-mot="Nouvelles|Nouveaux">Nouvelles</span><b id="stNouvelles">0</b></div>
@@ -416,14 +426,14 @@
       <div class="stat">Revient tous les<b id="stRythme">–</b></div>
     </div>
     <p class="discret" id="stExplication"></p>
-    <h2 class="titre-section">Prestations les plus demandées</h2>
-    <div id="stPrestations" class="carte"></div>
-    <h2 class="titre-section m-ventes">Produits les plus vendus</h2>
-    <div id="stProduits" class="carte m-ventes"></div>
+    <h2 class="titre-section m-services q-services">Prestations les plus demandées</h2>
+    <div id="stPrestations" class="carte m-services q-services"></div>
+    <h2 class="titre-section m-ventes q-ventes">Produits les plus vendus</h2>
+    <div id="stProduits" class="carte m-ventes q-ventes"></div>
     <h2 class="titre-section"><span data-mot="Meilleures clientes|Meilleurs clients">Meilleures clientes</span></h2>
     <div id="stMeilleures"></div>
-    <h2 class="titre-section">Rapport par heure de travail</h2>
-    <div id="stRentabilite" class="carte"></div>
+    <h2 class="titre-section m-services q-services">Rapport par heure de travail</h2>
+    <div id="stRentabilite" class="carte m-services q-services"></div>
     <h2 class="titre-section">Nombre de visites par personne</h2>
     <div id="stFrequence" class="carte"></div>
     <h2 class="titre-section">Jours les plus chargés</h2>
@@ -670,6 +680,6 @@
   </button>
 </nav>
 <div id="msg" class="msg" role="status"></div>
-<script src="app.js?v=41"></script>
+<script src="app.js?v=42"></script>
 </body>
 </html>

@@ -704,6 +704,14 @@ body.sans-achats .actions-rapides { grid-template-columns: 1fr; }
 #v-fiche .contact { margin-top: 12px; }
 body.sans-achats.sans-paiement .titre-micro { }
 
+/* ---------- Filtre Tout / Prestations / Ventes ---------- */
+.segment-nature { display: flex; margin: 4px 0 14px; }
+.segment-nature button { flex: 1; padding: 7px 8px; }
+.segment-stats { margin-top: 10px; }
+body.filtre-services .q-ventes, body.filtre-services .q-tout,
+body.filtre-ventes .q-services, body.filtre-ventes .q-tout { display: none !important; }
+body.filtre-services .stats-annee, body.filtre-ventes .stats-annee { grid-template-columns: 1fr; }
+
 /* ---------- Thème SoRyo (noir, anthracite, crème) ---------- */
 body.theme-soryo .msg-annuler { color: #e9dfc8; }
 @media (prefers-color-scheme: dark) {

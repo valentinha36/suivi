@@ -1240,6 +1240,28 @@ function afficherAchats() {
 }
 
 /* ======================= BILAN ======================= */
+/* Chiffres : tout, prestations seules ou ventes seules (seulement quand on fait les deux) */
+let filtreNature = lsGet('soryo-nature') || 'tout';
+const natureVue = () => (aServices() && aVentes()) ? filtreNature : 'tout';
+const avecServices = () => aServices() && natureVue() !== 'ventes';
+const avecVentes = () => aVentes() && natureVue() !== 'services';
+function majNature() {
+  const n = natureVue();
+  document.body.classList.toggle('filtre-services', n === 'services');
+  document.body.classList.toggle('filtre-ventes', n === 'ventes');
+  document.querySelectorAll('.segment-nature button').forEach(b => b.classList.toggle('on', b.dataset.n === n));
+}
+function choisirNature(n) {
+  filtreNature = n; lsSet('soryo-nature', n); vibrer();
+  majNature();
+  if (vueActive === 'stats') afficherStats(); else afficherBilan();
+}
+/** Mot pour compter les saisies selon ce qui est affiché. */
+const motSaisie = (n) => {
+  const mot = !avecVentes() ? 'prestation' : !avecServices() ? 'vente' : 'encaissement';
+  return mot + (n > 1 ? 's' : '');
+};
+
 function barres(zone, valeurs, icone, vide, format, garderOrdre) {
   zone.innerHTML = '';
   const cles = Object.keys(valeurs).filter(k => valeurs[k]);
@@ -1266,12 +1288,17 @@ function afficherBilan() {
   const tb = $('tableMois'); tb.innerHTML = '';
   let tc = 0, ta = 0;
   const cellule = (v, neg) => el('td', 'n' + (neg ? ' negatif' : ''), euros(v));
-  const celluleA = (v, neg) => el('td', 'n m-achats' + (neg ? ' negatif' : ''), euros(v));
+  const celluleA = (v, neg) => el('td', 'n m-achats q-tout' + (neg ? ' negatif' : ''), euros(v));
+  majNature();
+  const filtre = natureVue() !== 'tout', r2 = x => Math.round(x * 100) / 100;
+  let totalTout = 0;
   D.mois.forEach((m, i) => {
-    const dep = D.achatsMois[i] || 0;
-    if (!m.nb && !m.ca && !dep) return; tc += m.ca; ta += dep;
+    const dep = D.achatsMois[i] || 0, vm = (D.moisVentes || [])[i] || 0;
+    const ca = r2((avecServices() ? m.ca - vm : 0) + (avecVentes() ? vm : 0));
+    totalTout += m.ca;
+    if (filtre ? !ca : (!m.nb && !m.ca && !dep)) return; tc += ca; ta += dep;
     const tr = el('tr'); tr.appendChild(el('td', '', MOIS[i]));
-    tr.appendChild(cellule(m.ca)); tr.appendChild(celluleA(dep)); tr.appendChild(celluleA(m.ca - dep, m.ca - dep < 0));
+    tr.appendChild(cellule(ca)); tr.appendChild(celluleA(dep)); tr.appendChild(celluleA(ca - dep, ca - dep < 0));
     tb.appendChild(tr);
   });
   const tr = el('tr', 'total-ligne');
@@ -1279,7 +1306,9 @@ function afficherBilan() {
   tb.appendChild(tr);
   $('anCa').textContent = euros(tc); $('anAchats').textContent = euros(ta); $('anReste').textContent = euros(tc - ta);
   $('anReste').classList.toggle('negatif', tc - ta < 0);
-  const tv = Math.round((D.moisVentes || []).reduce((s, x) => s + (x || 0), 0) * 100) / 100, ts = Math.round((tc - tv) * 100) / 100;
+  $('lblCa').textContent = natureVue() === 'services' ? 'Prestations (TTC)' : natureVue() === 'ventes' ? 'Ventes (TTC)' : 'Encaissé (TTC)';
+  // Plafonds et cotisations : toujours sur l'ensemble (obligations légales)
+  const tv = r2((D.moisVentes || []).reduce((s, x) => s + (x || 0), 0)), ts = r2(totalTout - tv);
   $('anCaServices').textContent = euros(ts); $('anCaVentes').textContent = euros(tv);
 
   const jauge = (zone, titre, valeur, cible, detail, alerteDes) => {
@@ -1297,7 +1326,7 @@ function afficherBilan() {
   if (P().objectif) jauge($('carteObjectif'), '🎯 Objectif de ' + MOIS[moisCourant].toLowerCase(), caMois, P().objectif,
     euros(caMois) + ' sur ' + euros(P().objectif) + (caMois < P().objectif ? ' · encore ' + euros(P().objectif - caMois) : ' · objectif atteint 🎉'));
   $('carteSeuil').classList.toggle('cache', !P().seuil);
-  const caSeuil = aVentes() ? ts : tc;
+  const caSeuil = aVentes() ? ts : r2(totalTout);
   if (P().seuil) jauge($('carteSeuil'), '📈 Plafond ' + (aVentes() ? 'prestations ' : 'micro-entreprise ') + D.annee, caSeuil, P().seuil,
     euros(caSeuil) + ' sur ' + euros(P().seuil) + (caSeuil / P().seuil >= 0.8 ? ' · ⚠️ attention, le plafond approche' : ''), 0.8);
   $('carteSeuilVente').classList.toggle('cache', !(aVentes() && P().seuilVente));
@@ -1317,15 +1346,24 @@ function afficherBilan() {
     cu.appendChild(el('div', 'ligne2', 'Estimation sur le chiffre d\'affaires encaissé. Le montant exact est celui de ta déclaration URSSAF.'));
   }
 
-  barres($('paiements'), D.parPaiement, () => '', 'Aucun encaissement cette année.');
+  const ppVentes = {};
+  ventesAnnee(D.annee).forEach(v => { const k = v.paiement || 'Non renseigné'; ppVentes[k] = r2((ppVentes[k] || 0) + v.montant); });
+  const pp = {};
+  Object.keys(D.parPaiement || {}).concat(Object.keys(ppVentes)).forEach(k => {
+    const t = (D.parPaiement || {})[k] || 0, v = ppVentes[k] || 0;
+    pp[k] = r2((avecServices() ? Math.max(0, t - v) : 0) + (avecVentes() ? v : 0));
+  });
+  $('titrePaiements').textContent = 'Encaissé par mode de paiement' + (natureVue() === 'services' ? ' (prestations)' : natureVue() === 'ventes' ? ' (ventes)' : '');
+  barres($('paiements'), pp, () => '', 'Aucun encaissement sur cette période.');
   barres($('categories'), D.parCategorie, iconeCat, 'Aucun achat enregistré cette année. Ajoute-les dans l\'onglet 🧾 Achats.');
 
-  const lignesAn = aServices() ? D.journal.filter(r => anneeDe(r) === D.annee) : ventesAnnee(D.annee).map(venteCommeLigne);
-  $('lblNb').textContent = aServices() ? 'Prestations' : 'Ventes';
+  const prestasAn = D.journal.filter(r => anneeDe(r) === D.annee);
+  const lignesAn = (avecServices() ? prestasAn : []).concat(avecVentes() ? ventesAnnee(D.annee).map(venteCommeLigne) : []);
+  $('lblNb').textContent = motSaisie(2).replace(/^./, c => c.toUpperCase());
   const payees = lignesAn.filter(r => typeof r.caApres === 'number');
   $('anNb').textContent = lignesAn.length;
   $('anPanier').textContent = payees.length ? euros(payees.reduce((s, r) => s + r.caApres, 0) / payees.length) : '–';
-  const th = tauxHoraire(lignesAn);
+  const th = tauxHoraire(prestasAn);
   $('anTaux').textContent = th.nb ? euros(th.taux) + ' / h' : '–';
   $('anTauxDetail').textContent = th.nb
     ? 'Calculé sur ' + th.nb + ' prestation' + (th.nb > 1 ? 's' : '') + ' (' + String(Math.round(th.heures * 10) / 10).replace('.', ',') + ' h de travail), d\'après les durées de tes tarifs.'
@@ -1364,11 +1402,11 @@ const signe = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + ' %';
 /** CA et nombre de prestations par mois pour une année (jusqu'au jour « mm-jj » inclus si donné). */
 function parMois(annee, jusquA) {
   const m = Array.from({ length: 12 }, () => ({ ca: 0, nb: 0, payees: 0 }));
-  D.journal.forEach(r => {
+  if (avecServices()) D.journal.forEach(r => {
     if (anneeDe(r) !== annee || (jusquA && r.iso.slice(5) > jusquA)) return;
     const x = m[moisDe(r)]; x.ca += montant(r); x.nb++; if (typeof r.caApres === 'number') x.payees++;
   });
-  ventes().forEach(v => {
+  if (avecVentes()) ventes().forEach(v => {
     const r = venteCommeLigne(v);
     if (anneeDe(r) !== annee || (jusquA && r.iso.slice(5) > jusquA)) return;
     const x = m[moisDe(r)]; x.ca += v.montant; x.nb++; x.payees++;
@@ -1432,7 +1470,8 @@ function graphiqueMois() {
   });
   const m = cur[moisGraph], p = prec[moisGraph], d = $('graphDetail'); d.innerHTML = '';
   const l1 = el('div'); l1.appendChild(el('b', '', MOIS[moisGraph] + ' ' + an + ' : ' + euros(m.ca)));
-  l1.appendChild(document.createTextNode(' · ' + m.nb + (aVentes() ? ' encaissement' : ' prestation') + (m.nb > 1 ? 's' : '') + (m.payees ? ' · panier moyen ' + euros(m.ca / m.payees) : '')));
+  $('titreGraph').textContent = natureVue() === 'services' ? 'Prestations par mois' : natureVue() === 'ventes' ? 'Ventes par mois' : 'Encaissé par mois';
+  l1.appendChild(document.createTextNode(' · ' + m.nb + ' ' + motSaisie(m.nb) + (m.payees ? ' · panier moyen ' + euros(m.ca / m.payees) : '')));
   d.appendChild(l1);
   if (aPrec) {
     const e = pct(m.ca, p.ca);
@@ -1601,13 +1640,16 @@ function afficherStats() {
   const dansPeriode = r => periodeStats === 'tout' ? true
     : periodeStats === 'annee' ? anneeDe(r) === D.annee
     : r.iso <= D.aujourdHuiIso && auj - jourMs(r.iso) < 365 * 864e5;
-  statsProduits(dansPeriode);
-  const L = D.journal.filter(dansPeriode);
-  const perso = L.filter(r => !GENERIQUES.includes(r.cle));
+  majNature();
+  if (avecVentes()) statsProduits(dansPeriode);
+  // Toutes les saisies prises en compte : prestations et/ou ventes (les ventes au comptoir n'ont pas de client)
+  const tous = (avecServices() ? D.journal : []).concat(avecVentes() ? ventes().map(venteCommeLigne) : []);
+  const L = tous.filter(dansPeriode);
+  const perso = L.filter(r => r.cle && !GENERIQUES.includes(r.cle));
 
   // Première visite de chaque personne (sur tout l'historique)
   const premiere = {};
-  D.journal.forEach(r => { if (!premiere[r.cle] || r.iso < premiere[r.cle]) premiere[r.cle] = r.iso; });
+  tous.filter(r => r.cle).forEach(r => { if (!premiere[r.cle] || r.iso < premiere[r.cle]) premiere[r.cle] = r.iso; });
   const parCle = {};
   perso.forEach(r => { (parCle[r.cle] = parCle[r.cle] || []).push(r); });
   const cles = Object.keys(parCle);
@@ -1632,7 +1674,7 @@ function afficherStats() {
 
   // Prestations les plus demandées (une saisie « A + B » compte pour A et pour B)
   const prestas = {};
-  L.forEach(r => String(r.prestation).split(' + ').map(x => x.trim()).filter(Boolean).forEach(p => { prestas[p] = (prestas[p] || 0) + 1; }));
+  L.filter(r => r.nature !== 'Vente').forEach(r => String(r.prestation).split(' + ').map(x => x.trim()).filter(Boolean).forEach(p => { prestas[p] = (prestas[p] || 0) + 1; }));
   const top = {};
   Object.keys(prestas).sort((a, b) => prestas[b] - prestas[a]).slice(0, 8).forEach(k => { top[k] = prestas[k]; });
   barres($('stPrestations'), top, () => '', 'Aucune prestation sur cette période.', v => v + ' fois');
@@ -1671,7 +1713,7 @@ function afficherStats() {
   const jours = {};
   [1, 2, 3, 4, 5, 6, 0].forEach(j => { jours[JOURS[j]] = 0; });
   L.forEach(r => { jours[JOURS[new Date(r.iso + 'T12:00:00').getDay()]]++; });
-  barres($('stJours'), jours, () => '', 'Aucune prestation sur cette période.', v => v + ' prestation' + (v > 1 ? 's' : ''));
+  barres($('stJours'), jours, () => '', 'Rien sur cette période.', v => v + ' ' + motSaisie(v));
 }
 
 /* ======================= AGENDA ======================= */
