@@ -267,6 +267,7 @@ function enTeteDepuisCache() {
 
 let initFait = false;
 function init() {
+  installerRetour();
   afficherEnTete();
   appliquerReglages();
   $('sousTitre').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -2852,6 +2853,42 @@ window.addEventListener('scroll', () => {
   if (!enteteCompact && y > 60) { enteteCompact = true; document.body.classList.add('entete-compact'); }
   else if (enteteCompact && y < 8) { enteteCompact = false; document.body.classList.remove('entete-compact'); }
 }, { passive: true });
+
+/* ---------- Bouton retour du téléphone ---------- */
+/* Un « palier » est gardé dans l'historique du navigateur : le bouton retour le consomme,
+   on fait l'action « précédent » de l'application, puis on remet le palier. */
+const PARENT_ECRAN = {
+  fiche: 'clientes', recettes: 'bilan', stats: 'bilan', historique: 'bilan', achats: 'bilan',
+  reglages: 'plus', import: 'plus', abonnement: 'plus', tarifs: 'plus', offres: 'plus',
+};
+let retourInstalle = false, quitterArme = false;
+function installerRetour() {
+  if (retourInstalle) return;
+  retourInstalle = true;
+  try { history.replaceState({ soryo: 'base' }, ''); history.pushState({ soryo: 'palier' }, ''); } catch (e) { return; }
+  window.addEventListener('popstate', () => {
+    if (retourPrecedent()) { quitterArme = false; history.pushState({ soryo: 'palier' }, ''); return; }
+    // Déjà à l'accueil : un second appui ferme l'application
+    if (quitterArme) { history.back(); return; }
+    quitterArme = true;
+    message('Appuie encore sur retour pour quitter', 2000);
+    history.pushState({ soryo: 'palier' }, '');
+    setTimeout(() => { quitterArme = false; }, 2000);
+  });
+}
+/** Fait l'action « précédent » ; renvoie false si l'on est déjà tout en haut (accueil, rien d'ouvert). */
+function retourPrecedent() {
+  const visite = document.querySelector('.visite .visite-actions .lien');
+  if (visite) { visite.click(); return true; }
+  if (!$('modaleRdv').classList.contains('cache')) { fermerRdv(); return true; }
+  if (!$('modale').classList.contains('cache')) { fermerModale(); return true; }
+  if (document.querySelector('.glisse [style*="translateX"]')) { fermerGlisses(); return true; }
+  if (vueActive === 'accueil' && $('resultatsGlobaux') && !$('resultatsGlobaux').classList.contains('cache') && $('resultatsGlobaux').children.length) { videRecherche(); return true; }
+  if (vueActive === 'nouvelle' && $('quandChamps') && !$('quandChamps').classList.contains('cache')) { $('quandChamps').classList.add('cache'); $('quandResume').classList.remove('cache'); }
+  if (vueActive === 'accueil') return false;
+  vue(PARENT_ECRAN[vueActive] || 'accueil');
+  return true;
+}
 
 /* ---------- Démarrage ---------- */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* facultatif */ });
