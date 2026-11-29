@@ -347,9 +347,11 @@ const cleBienvenue = k => 'bienvenue_' + k + '_' + (SALON || 'api');
 function afficherBienvenue() {
   const z = $('bienvenue'); z.innerHTML = '';
   const etapes = [
-    { fait: !!lsGet(cleBienvenue('tarifs')) || D.journal.length > 0, txt: 'Vérifie tes prestations et tes prix', action: () => vue('tarifs') },
+    aServices()
+      ? { fait: !!lsGet(cleBienvenue('tarifs')) || D.journal.length > 0 || ventes().length > 0, txt: aVentes() ? 'Vérifie tes prestations et ajoute tes produits' : 'Vérifie tes prestations et tes prix', action: () => vue('tarifs') }
+      : { fait: ((D.produits || []).length > 0) || ventes().length > 0, txt: 'Ajoute tes produits et leurs prix', action: () => vue('tarifs') },
     { fait: !!P().logo, txt: 'Ajoute ton logo', action: () => vue('reglages') },
-    { fait: D.journal.length > 0, txt: 'Enregistre ta première prestation', action: () => ouvrirSaisie() },
+    { fait: D.journal.length > 0 || ventes().length > 0, txt: !aServices() ? 'Enregistre ta première vente' : aVentes() ? 'Enregistre ton premier encaissement' : 'Enregistre ta première prestation', action: () => ouvrirSaisie() },
   ];
   const restantes = etapes.filter(e => !e.fait).length;
   if (!restantes || lsGet(cleBienvenue('masquee'))) return;
@@ -1559,6 +1561,31 @@ function imprimerRecettes() { window.print(); }
 let periodeStats = 'annee';
 const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 const jourMs = iso => new Date(iso + 'T12:00:00').getTime();
+/** Statistiques : produits les plus vendus sur la période (quantités et montant). */
+function statsProduits(dansPeriode) {
+  const z = $('stProduits'); if (!z) return;
+  z.innerHTML = '';
+  const q = {}, ca = {};
+  ventes().filter(dansPeriode).forEach(v => {
+    const lignes = String(v.produits).split(' + ');
+    lignes.forEach(t => {
+      const m = t.match(/^(.*?)(?: ×(\d+))?$/);
+      const nom = m[1].trim(), n = Number(m[2] || 1);
+      q[nom] = (q[nom] || 0) + n;
+    });
+    // Montant réparti au prorata des prix du catalogue (approximation si un prix a changé depuis)
+    const prix = n => { const p = (D.produits || []).find(x => x.nom === n); return p ? p.prix : 0; };
+    const parts = lignes.map(t => { const m = t.match(/^(.*?)(?: ×(\d+))?$/); return { nom: m[1].trim(), v: prix(m[1].trim()) * Number(m[2] || 1) }; });
+    const tot = parts.reduce((s, x) => s + x.v, 0);
+    parts.forEach(x => { ca[x.nom] = (ca[x.nom] || 0) + (tot ? v.montant * x.v / tot : v.montant / parts.length); });
+  });
+  barres(z, q, () => '', 'Aucune vente sur cette période.', n => n + ' vendu' + (n > 1 ? 's' : '') );
+  Array.from(z.querySelectorAll('.cat')).forEach(k => {
+    const nom = k.querySelector('.ligne1 span').textContent;
+    if (ca[nom]) k.appendChild(el('div', 'ligne2', euros(Math.round(ca[nom] * 100) / 100) + ' encaissés'));
+  });
+}
+
 function afficherStats() {
   if (!D) return;
   if (periodeStats === 'tout' && D.journalPartiel) return chargerJournalComplet(afficherStats);
@@ -1566,6 +1593,7 @@ function afficherStats() {
   const dansPeriode = r => periodeStats === 'tout' ? true
     : periodeStats === 'annee' ? anneeDe(r) === D.annee
     : r.iso <= D.aujourdHuiIso && auj - jourMs(r.iso) < 365 * 864e5;
+  statsProduits(dansPeriode);
   const L = D.journal.filter(dansPeriode);
   const perso = L.filter(r => !GENERIQUES.includes(r.cle));
 
@@ -2637,7 +2665,9 @@ function lancerVisite(force) {
   visiteLancee = true;
   if (vueActive !== 'accueil') vue('accueil');
   const etapes = [
-    { cible: '#t-nouvelle', titre: 'Enregistre une prestation', texte: 'Touche + après chaque rendez-vous : ' + M('la cliente', 'le client') + ', la prestation, le prix, c\'est fini. Un nouveau prénom crée la fiche tout seul.' },
+    !aServices()
+      ? { cible: '#t-nouvelle', titre: 'Enregistre une vente', texte: 'Touche + à chaque vente : les produits, le paiement, c\'est fini. Avec ou sans fiche client.' }
+      : { cible: '#t-nouvelle', titre: aVentes() ? 'Enregistre un encaissement' : 'Enregistre une prestation', texte: 'Touche + après chaque rendez-vous : ' + M('la cliente', 'le client') + ', la prestation' + (aVentes() ? ', les produits vendus' : '') + ', le prix, c\'est fini. Un nouveau prénom crée la fiche tout seul.' },
     { cible: '#t-clientes', titre: M('Tes clientes', 'Tes clients'), texte: 'Fiches, fidélité, anniversaires. Astuce : glisse une fiche vers la droite pour une prestation, vers la gauche pour appeler.' },
     { cible: '.appbar-bouton', titre: 'Réglages et outils', texte: 'Ton logo, ta couleur, tes tarifs, l\'import de tes contacts et le livre des recettes sont rangés ici.' },
   ];
