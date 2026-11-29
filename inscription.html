@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 <style>
   .intro { background: var(--degrade); color: #fff; border-radius: 24px; padding: 24px 20px; box-shadow: var(--ombre-forte); margin-bottom: 16px; }
   .intro h1 { font-size: 26px; font-weight: 800; letter-spacing: -.6px; margin: 0 0 8px; line-height: 1.2; }
@@ -62,12 +62,13 @@
     </div>
 
     <div class="bloc">
-      <h2 class="titre-bloc"><span class="etape">3</span>Ta clientèle</h2>
-      <div class="paiements" id="mots">
-        <button class="puce" data-mot="Cliente">👩 Surtout des femmes</button>
-        <button class="puce" data-mot="Client">👨 Surtout des hommes</button>
-        <button class="puce" data-mot="Mixte">👥 Mixte</button>
+      <h2 class="titre-bloc"><span class="etape">3</span>Ce que tu fais</h2>
+      <div class="paiements" id="activites">
+        <button class="puce" data-a="services">✂️ Des prestations</button>
+        <button class="puce" data-a="vente">🛍️ De la vente de produits</button>
+        <button class="puce" data-a="mixte">✨ Les deux</button>
       </div>
+      <p class="discret" style="margin-bottom:0">Ex. une coiffeuse qui vend aussi des shampoings : « Les deux ». Ventes et prestations sont comptées à part, comme le demande l'URSSAF. Modifiable plus tard dans Réglages.</p>
     </div>
 
     <div class="bloc">
@@ -128,7 +129,7 @@ var SERVEUR = 'https://script.google.com/macros/s/AKfycbxWejimyOL5FGpNqy3qYO6JLQ
 var METIERS = [['Onglerie', '💅'], ['Coiffure et barbier', '✂️'], ['Esthétique', '🌸'], ['Bien-être', '🌿'], ['Tatouage et piercing', '✒️'],
   ['Sport et coaching', '🏋️'], ['Cours et formation', '📚'], ['Services aux animaux', '🐾'], ['Services à domicile', '🏠'],
   ['Couture et retouches', '🧵'], ['Photographie', '📷'], ['Conseil et accompagnement', '🧭'], ['Transport de personnes', '🚗']];
-var metier = '', mot = '', couleur = 'SoRyo', debut = Date.now(), resultat = null;
+var metier = '', activiteChoisie = '', couleur = 'SoRyo', debut = Date.now(), resultat = null;
 // Couleurs de l'application : [accent, foncé, moyen, clair] (mêmes thèmes que l'application)
 var COULEURS = {
   'SoRyo': ['#2b2f3a', '#0e0f13', '#1d2027', '#efe9dc', '#14161c'],
@@ -160,17 +161,17 @@ METIERS.forEach(function (m) {
   b.onclick = function () { metier = m[0]; document.querySelectorAll('#metiers .presta').forEach(function (x) { x.classList.toggle('on', x === b); }); };
   $('metiers').appendChild(b);
 });
-document.querySelectorAll('#mots .puce').forEach(function (b) {
-  b.onclick = function () { mot = b.dataset.mot; document.querySelectorAll('#mots .puce').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+document.querySelectorAll('#activites .puce').forEach(function (b) {
+  b.onclick = function () { activiteChoisie = b.dataset.a; document.querySelectorAll('#activites .puce').forEach(function (x) { x.classList.toggle('on', x === b); }); };
 });
 
 function refus(t) { $('erreurForm').textContent = '👉 ' + t; }
 function creer() {
   $('erreurForm').textContent = '';
-  var f = { nom: $('nom').value.trim(), metier: metier, mot: mot, couleur: couleur, pin: $('pin').value.trim(), email: $('email').value.trim(), site: $('site').value };
+  var f = { nom: $('nom').value.trim(), metier: metier, activite: activiteChoisie, couleur: couleur, pin: $('pin').value.trim(), email: $('email').value.trim(), site: $('site').value };
   if (f.nom.length < 2) return refus('Indique le nom de ton activité.');
   if (!f.metier) return refus('Choisis ton métier.');
-  if (!f.mot) return refus('Choisis ta clientèle.');
+  if (!f.activite) return refus('Dis-nous ce que tu fais : prestations, vente ou les deux.');
   if (!/^\d{4,8}$/.test(f.pin)) return refus('Le code doit faire de 4 à 8 chiffres.');
   if (f.pin !== $('pin2').value.trim()) return refus('Les deux codes ne sont pas identiques.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return refus('Indique ton e-mail de récupération (pour retrouver l\'accès si tu oublies ton code).');

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 <style>
   body { padding-bottom: 40px; }
   main { max-width: 900px; }
@@ -129,14 +129,23 @@
       </div>
       <div class="carte">
         <div class="ligne1">Abonnement</div>
-        <label class="etiquette" for="regPrix">Prix affiché aux pros</label>
-        <input type="text" id="regPrix" maxlength="40" placeholder="ex. 5,90 € / mois">
-        <div class="aide">Texte affiché dans l'application. Le vrai prix est celui de ton lien de paiement Stripe.</div>
+        <div class="aide" style="margin-top:4px">Trois formules selon l'activité choisie par la pro : prestations, vente de produits, ou les deux. Chaque formule a son prix et son lien de paiement Stripe.</div>
+        <label class="etiquette" for="regPrix">Prix « Prestations »</label>
+        <input type="text" id="regPrix" maxlength="40" placeholder="ex. 7,90 € / mois">
+        <label class="etiquette" for="regPrixVente">Prix « Vente de produits »</label>
+        <input type="text" id="regPrixVente" maxlength="40" placeholder="ex. 7,90 € / mois">
+        <label class="etiquette" for="regPrixMixte">Prix « Les deux »</label>
+        <input type="text" id="regPrixMixte" maxlength="40" placeholder="ex. 11,90 € / mois">
+        <div class="aide">Textes affichés dans l'application. Le vrai prix prélevé est celui du lien de paiement Stripe de chaque formule.</div>
         <label class="etiquette" for="regEssai">Durée de l'essai gratuit (jours)</label>
         <input type="number" id="regEssai" min="0" max="365" inputmode="numeric">
         <div class="aide">Pour les prochaines inscriptions. Les essais en cours ne changent pas (tu peux les prolonger salon par salon).</div>
-        <label class="etiquette" for="regLien">Lien de paiement Stripe</label>
+        <label class="etiquette" for="regLien">Lien de paiement Stripe « Prestations »</label>
         <input type="text" id="regLien" placeholder="https://buy.stripe.com/…" inputmode="url">
+        <label class="etiquette" for="regLienVente">Lien de paiement Stripe « Vente »</label>
+        <input type="text" id="regLienVente" placeholder="https://buy.stripe.com/…" inputmode="url">
+        <label class="etiquette" for="regLienMixte">Lien de paiement Stripe « Les deux »</label>
+        <input type="text" id="regLienMixte" placeholder="https://buy.stripe.com/…" inputmode="url">
         <label class="etiquette" for="regPortail">Lien du portail client Stripe (gérer, résilier)</label>
         <input type="text" id="regPortail" placeholder="https://billing.stripe.com/p/login/…" inputmode="url">
         <label class="etiquette" for="regCle">Clé API Stripe (restreinte, en lecture)</label>
@@ -146,8 +155,8 @@
           <b>Mise en place Stripe (une fois) :</b>
           <ol>
             <li>Crée ton compte sur stripe.com (statut, IBAN).</li>
-            <li>Catalogue de produits → nouveau produit « Abonnement » avec un prix mensuel récurrent.</li>
-            <li>Liens de paiement → nouveau lien pour ce prix. Dans « Après le paiement », choisis la redirection vers : <b>https://valentinha36.github.io/suivi/?abonnement=ok</b>. Colle le lien ci-dessus.</li>
+            <li>Catalogue de produits → trois produits (« SoRyo Prestations », « SoRyo Vente », « SoRyo Les deux »), chacun avec son prix mensuel récurrent.</li>
+            <li>Liens de paiement → un lien pour chaque prix. Dans « Après le paiement », choisis la redirection vers : <b>https://valentinha36.github.io/suivi/?abonnement=ok</b>. Colle chaque lien dans la bonne case ci-dessus.</li>
             <li>Paramètres → Facturation → Portail client : active-le et colle son lien de connexion ci-dessus.</li>
             <li>Développeurs → Clés API → « Créer une clé restreinte » : droits <b>Lecture</b> sur « Checkout Sessions » et « Subscriptions », rien d'autre. Colle-la ci-dessus.</li>
           </ol>
@@ -166,6 +175,7 @@ var MOIS_C = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août'
 var THEMES = { 'SoRyo': ['#2b2f3a', '#0e0f13', '#1d2027', '#efe9dc', '#14161c'], 'Prune et rose': ['#d6457a', '#2d2140', '#6b2f5e', '#fbeef3', '#b23466'], 'Bleu nuit': ['#3b82c4', '#14284a', '#1e4f8a', '#e8f1fa', '#245f9e'],
   'Vert sauge': ['#6b9a7d', '#2f4a3c', '#4f7a62', '#ecf4ee', '#4f7a62'], 'Noir et or': ['#b08d57', '#111111', '#2b2420', '#f6f0e6', '#8a6b3c'],
   'Terracotta': ['#c8643b', '#5a2f22', '#9a4a30', '#fbede6', '#a14d2b'], 'Lavande': ['#8a74c9', '#3a2f5e', '#6a5aa8', '#f1edfb', '#6a58ac'] };
+var FORMULES = { services: 'Prestations', vente: 'Vente', mixte: 'Prestations + vente' };
 var ICONES = ['📊', '💼', '🚀', '💎', '⭐', '🌸', '✂️', '💅', '🐾', '🔥', '👑', '🦁'];
 var donnees = null, filtre = 'tous', regEdit = {};
 function $(id) { return document.getElementById(id); }
@@ -244,7 +254,9 @@ function afficherVue() {
   var n = function (st) { return S.filter(function (s) { return st.indexOf(s.abo.statut) >= 0; }).length; };
   var abonnes = n(['actif', 'annule_fin']);
   $('kAbonnes').textContent = abonnes;
-  $('kRevenu').textContent = (Math.round(abonnes * prixNombre(donnees.reglages.prix) * 100) / 100).toLocaleString('fr-FR') + ' €';
+  var prixFormule = function (s) { var r = donnees.reglages; return prixNombre(s.activite === 'vente' ? r.prixVente : s.activite === 'mixte' ? r.prixMixte : r.prix); };
+  var revenu = S.filter(function (s) { return ['actif', 'annule_fin'].indexOf(s.abo.statut) >= 0; }).reduce(function (t, s) { return t + prixFormule(s); }, 0);
+  $('kRevenu').textContent = (Math.round(revenu * 100) / 100).toLocaleString('fr-FR') + ' €';
   var essais = S.filter(function (s) { return s.abo.statut === 'essai'; });
   $('kEssai').textContent = essais.length;
   var finProche = essais.filter(function (s) { return s.abo.jours !== null && s.abo.jours <= 7; }).length;
@@ -290,7 +302,7 @@ function afficherSalons() {
     var infoAbo = s.abo.statut === 'essai' ? 'essai jusqu\'au ' + dateFr(s.abo.fin) + ' (' + s.abo.jours + ' j)'
       : (s.abo.statut === 'actif' || s.abo.statut === 'annule_fin') ? 'payé jusqu\'au ' + dateFr(s.abo.fin) + (s.abo.note ? ' · ' + s.abo.note : '')
       : s.abo.fin ? 'depuis le ' + dateFr(s.abo.fin) : (s.abo.note || '');
-    k.appendChild(el('div', 'ligne2', [s.metier, s.inscrit ? 'inscrit le ' + dateFr(s.inscrit) : 'installé à la main', infoAbo].filter(Boolean).join(' · ')));
+    k.appendChild(el('div', 'ligne2', [s.metier, FORMULES[s.activite] || '', s.inscrit ? 'inscrit le ' + dateFr(s.inscrit) : 'installé à la main', infoAbo].filter(Boolean).join(' · ')));
     var nbMois = (s.mois || {})[ceMois] || 0;
     k.appendChild(el('div', 'ligne2', 'Dernière saisie : ' + depuis(s.saisie) + ' · ouverture : ' + depuis(s.vu) + ' · ' + nbMois + ' saisie' + (nbMois > 1 ? 's' : '') + ' ce mois'));
     var mini = el('div', 'mini'), max = 1;
@@ -340,12 +352,14 @@ function afficherReglages() {
     b.onclick = function () { regEdit.icone = ic; zi.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); appliquerTheme(regEdit); };
     zi.appendChild(b);
   });
-  $('regPrix').value = r.prix || ''; $('regEssai').value = r.essaiJours; $('regLien').value = r.lienPaiement || ''; $('regPortail').value = r.lienPortail || ''; $('regCle').value = '';
+  $('regPrix').value = r.prix || ''; $('regPrixVente').value = r.prixVente || ''; $('regPrixMixte').value = r.prixMixte || '';
+  $('regLienVente').value = r.lienVente || ''; $('regLienMixte').value = r.lienMixte || ''; $('regEssai').value = r.essaiJours; $('regLien').value = r.lienPaiement || ''; $('regPortail').value = r.lienPortail || ''; $('regCle').value = '';
   $('etatCle').textContent = r.cleStripe ? '✅ Une clé est enregistrée (elle n\'est jamais réaffichée). Laisse vide pour la garder.' : 'Aucune clé enregistrée : la vérification automatique des paiements est désactivée.';
 }
 function sauverReglages() {
   var b = $('btnReglages'); b.disabled = true; b.textContent = 'Enregistrement…';
-  appel({ op: 'reglages', r: { couleur: regEdit.couleur, icone: regEdit.icone, prix: $('regPrix').value.trim(), essaiJours: $('regEssai').value,
+  appel({ op: 'reglages', r: { couleur: regEdit.couleur, icone: regEdit.icone, prix: $('regPrix').value.trim(), prixVente: $('regPrixVente').value.trim(), prixMixte: $('regPrixMixte').value.trim(),
+    lienVente: $('regLienVente').value.trim(), lienMixte: $('regLienMixte').value.trim(), essaiJours: $('regEssai').value,
     lienPaiement: $('regLien').value.trim(), lienPortail: $('regPortail').value.trim(), cleStripe: $('regCle').value.trim() } })
     .then(function (d) { donnees = d; toutAfficher(); message('✅ Réglages enregistrés.'); })
     .catch(function (e) { message('⚠️ ' + e.message, 6000); })

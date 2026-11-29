@@ -665,6 +665,22 @@ body.entete-compact .bandeau { top: 62px; }
   .sem-rdv { background: color-mix(in srgb, var(--rose) 80%, #000); }
 }
 
+/* ---------- Vente de produits ---------- */
+body.sans-ventes .m-ventes, body.sans-services .m-services, body:not(.activite-mixte) .m-mixte { display: none !important; }
+.liste-produits { display: flex; flex-direction: column; gap: 8px; }
+.produit-ligne { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 0; border-radius: 14px; border: 1.5px solid var(--trait); background: var(--carte); }
+.produit-ligne.on { border-color: var(--rose); background: var(--teinte); }
+.produit-info { flex: 1; min-width: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 4px 10px 14px; background: none; border: none; font: inherit; color: var(--texte); text-align: left; cursor: pointer; }
+.produit-nom { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.produit-info b { font-size: 14px; color: var(--rose); white-space: nowrap; }
+.stepper { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+.qte-bouton { width: 38px; height: 38px; border-radius: 11px; border: none; background: var(--fond); color: var(--texte); font-size: 20px; font-weight: 700; cursor: pointer; }
+.qte { min-width: 24px; text-align: center; font-weight: 800; font-size: 16px; }
+.produit-ligne:not(.on) .qte, .produit-ligne:not(.on) .qte-bouton:first-child { opacity: .35; }
+.total-produits { margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--texte-2); }
+.total-produits:empty { display: none; }
+.carte-vente .ligne1 .ico { color: var(--rose); }
+
 /* ---------- Thème SoRyo (noir, anthracite, crème) ---------- */
 body.theme-soryo .msg-annuler { color: #e9dfc8; }
 @media (prefers-color-scheme: dark) {
