@@ -21,16 +21,28 @@ const { API, SALON } = (function () {
       const apres = localStorage.getItem('salon_suivi') + '|' + localStorage.getItem('api_suivi');
       if (avant !== apres) ['pin_suivi', 'donnees_suivi', 'attente_suivi'].forEach(k => localStorage.removeItem(k)); // autre salon
     } catch (e) { /* stockage indisponible */ }
-    history.replaceState(null, '', location.pathname);
+    history.replaceState(null, '', location.pathname + (cle === 'salon' ? '?salon=' + val : ''));
   };
   const salon = q && q.get('salon'), api = q && q.get('api');
   if (salon && SALON_VALIDE.test(salon)) { changer('salon', salon); return { API: SERVEUR_CENTRAL, SALON: salon }; }
   if (api && API_VALIDE.test(api)) { changer('api', api); return { API: api, SALON: '' }; }
   let s = '', a = '';
   try { s = localStorage.getItem('salon_suivi') || ''; a = localStorage.getItem('api_suivi') || ''; } catch (e) { /* rien */ }
-  if (SALON_VALIDE.test(s)) return { API: SERVEUR_CENTRAL, SALON: s };
+  if (SALON_VALIDE.test(s)) { try { history.replaceState(null, '', location.pathname + '?salon=' + s); } catch (e) { /* rien */ } return { API: SERVEUR_CENTRAL, SALON: s }; }
   if (API_VALIDE.test(a)) return { API: a, SALON: '' };
   return { API: '', SALON: '' };
+})();
+/* iPhone : l'icône de l'écran d'accueil ne partage pas la mémoire de Safari. Le salon doit donc être
+   dans l'adresse de départ de l'icône (gardé dans l'adresse de la page, et dans un manifeste propre au salon). */
+(function manifesteSalon() {
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const lien = document.querySelector('link[rel="manifest"]');
+  if (!ios || !SALON || !lien) return;
+  const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  const m = { name: 'SoRyo', short_name: 'SoRyo', start_url: base + '?salon=' + SALON, scope: base, display: 'standalone',
+    background_color: '#faf7f0', theme_color: '#17151c',
+    icons: [{ src: base + 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: base + 'icon-512.png', sizes: '512x512', type: 'image/png' }] };
+  lien.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(m));
 })();
 const MOIS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 const GENERIQUES = ['cliente', 'client', 'accompagnant', 'accompagnante'];
