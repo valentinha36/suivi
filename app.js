@@ -2291,10 +2291,14 @@ function afficherAbonnement() {
   if (a.formule) k.appendChild(el('div', 'ligne2', 'Formule : ' + (LIBELLES_ACTIVITE[a.formule] || a.formule) + '. Elle se change dans Réglages.'));
   if (a.statut === 'essai') k.appendChild(el('div', 'ligne2', 'Ton essai gratuit se termine le ' + dateCourte(a.fin) + ' (encore ' + a.jours + ' jour' + (a.jours > 1 ? 's' : '') + ').'));
   if (a.statut === 'actif') k.appendChild(el('div', 'ligne2', 'Prochain renouvellement : ' + dateCourte(a.fin) + '. Merci pour ta confiance.'));
-  if (a.statut === 'annule_fin') k.appendChild(el('div', 'ligne2', 'Tout reste ouvert jusqu\'au ' + dateCourte(a.fin) + '.'));
+  if (a.statut === 'annule_fin') {
+    k.appendChild(el('div', 'ligne2', 'Tout reste ouvert jusqu\'au ' + dateCourte(a.fin) + '.'));
+    if (a.lienPortail) k.appendChild(el('div', 'ligne2', 'Tu as changé d\'avis ? « Gérer mon abonnement » ci-dessous, puis « Ne pas annuler l\'abonnement ».'));
+  }
   if (a.bloque) k.appendChild(el('div', 'ligne2', 'Tes données sont conservées : clients, historique, bilan et livre des recettes restent consultables et exportables. Pour enregistrer à nouveau, abonne-toi.'));
   z.appendChild(k);
-  if (a.statut !== 'actif' && a.statut !== 'gratuit') {
+  // Pendant la fin d'un abonnement résilié, pas d'offre « S'abonner » : elle créerait un second abonnement payant
+  if (a.statut !== 'actif' && a.statut !== 'gratuit' && a.statut !== 'annule_fin') {
     const o = el('div', 'carte abo-offre');
     o.appendChild(el('div', 'abo-prix', a.prix || ''));
     o.appendChild(el('div', 'ligne2', 'Sans engagement, résiliable à tout moment. Paiement sécurisé par Stripe : ta carte n\'est jamais vue par l\'application.'));
