@@ -2312,7 +2312,25 @@ function afficherAbonnement() {
     const g = el('a', 'gros secondaire bouton-lien', 'Gérer mon abonnement (carte, factures, résiliation)'); g.href = a.lienPortail; g.target = '_blank'; g.rel = 'noopener';
     z.appendChild(g);
   }
+  actualiserAbonnement();
 }
+
+/** Abonnement Stripe : revérifié à l'ouverture de « Mon abonnement » et au retour du portail (résiliation, carte). */
+let aboActualiseLe = 0;
+function actualiserAbonnement() {
+  const a = D && D.abonnement;
+  if (!a || ['actif', 'annule_fin', 'impaye'].indexOf(a.statut) < 0 || Date.now() - aboActualiseLe < 15000) return;
+  aboActualiseLe = Date.now();
+  api('actualiser_abonnement')
+    .then(j => {
+      const n = j.data && j.data.abonnement;
+      if (!n || JSON.stringify(n) === JSON.stringify(D.abonnement)) return;
+      D.abonnement = n; lsSet(CLE_DONNEES, JSON.stringify(D));
+      if (vueActive === 'abonnement') afficherAbonnement();
+    })
+    .catch(() => { /* hors connexion : on garde l'état connu */ });
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && vueActive === 'abonnement') actualiserAbonnement(); });
 
 function verifierPaiement(silencieux) {
   if (!silencieux) message('⏳ Vérification du paiement…', 6000);
