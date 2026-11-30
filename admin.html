@@ -326,6 +326,14 @@ function afficherSalons() {
     if (s.abo.statut !== 'gratuit') bouton('Offrir (gratuit)', 'gratuit', null, 'Rendre « ' + s.nom + ' » gratuit à vie ?');
     if (s.abo.statut === 'gratuit' || s.abo.statut === 'expire') bouton('Remettre en essai', 'essai', null, 'Remettre « ' + s.nom + ' » en essai gratuit ?');
     bouton('Payé hors Stripe (1 mois)', 'actif_manuel', { jours: 31 }, 'Marquer « ' + s.nom + ' » comme abonné pour 31 jours (espèces, virement…) ?');
+    var sup = el('button', 'lien', 'Supprimer'); sup.style.color = '#c0392b';
+    sup.onclick = function () {
+      var t = prompt('Supprimer « ' + s.nom + ' » ?\n\nSon Google Sheet et ses sauvegardes partent à la corbeille du Drive (récupérables 30 jours), et le salon disparaît du tableau de bord. Son application ne fonctionnera plus.\n\nPour confirmer, tape son nom exact :');
+      if (t === null) return;
+      if (t.trim() !== String(s.nom).trim()) { message('Nom différent : rien n\'a été supprimé.', 4000); return; }
+      actionSalon(s.id, 'supprimer');
+    };
+    act.appendChild(sup);
     k.appendChild(act);
     z.appendChild(k);
   });
