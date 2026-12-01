@@ -1,7 +1,6 @@
 {
   "name": "SoRyo",
   "short_name": "SoRyo",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#faf7f0",

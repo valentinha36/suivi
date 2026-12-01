@@ -7,6 +7,17 @@
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SoRyo">
+<script>
+/* Avant que le navigateur lise le manifeste : le salon doit être dans l'adresse, car l'icône de l'écran
+   d'accueil démarre sur l'adresse de la page (sur iPhone, l'icône ne partage pas la mémoire de Safari). */
+(function () {
+  try {
+    if (/[?&](salon|api)=/.test(location.search)) return;
+    var s = localStorage.getItem('salon_suivi') || '';
+    if (/^[\w-]{25,80}$/.test(s)) history.replaceState(null, '', location.pathname + '?salon=' + s);
+  } catch (e) { /* stockage indisponible */ }
+})();
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -680,6 +691,6 @@
   </button>
 </nav>
 <div id="msg" class="msg" role="status"></div>
-<script src="app.js?v=49"></script>
+<script src="app.js?v=50"></script>
 </body>
 </html>
