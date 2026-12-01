@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
 <header class="appbar">
@@ -34,8 +34,9 @@
     <div class="titre" id="titre">SoRyo</div>
     <div class="sous" id="sousTitre"></div>
   </div>
-  <button class="appbar-bouton" onclick="vue('plus')" aria-label="Plus : réglages et outils">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"></rect></svg>
+  <button class="appbar-bouton" onclick="vue('plus')" aria-label="Menu : réglages et outils">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"></path></svg>
+    <span>Menu</span>
   </button>
 </header>
 <div id="bandeau" class="bandeau cache"></div>
@@ -453,7 +454,7 @@
 
   <!-- ============ PLUS ============ -->
   <section id="v-plus" class="cache">
-    <h1 class="titre-ecran">Plus</h1>
+    <h1 class="titre-ecran">Menu</h1>
     <div class="carte salon-carte" id="infoSalon"></div>
     <h2 class="titre-section">Mon activité</h2>
     <div class="menu">
@@ -509,7 +510,7 @@
 
   <!-- ============ RÉGLAGES ============ -->
   <section id="v-reglages" class="cache">
-    <button class="lien retour" onclick="vue('plus')">← Plus</button>
+    <button class="lien retour" onclick="vue('plus')">← Menu</button>
     <h1 class="titre-ecran">Réglages</h1>
     <div id="formReglages"></div>
     <button class="gros" id="btnReglages" onclick="sauverReglages()">Enregistrer les réglages</button>
@@ -517,7 +518,7 @@
 
   <!-- ============ IMPORT DES CLIENTS ============ -->
   <section id="v-import" class="cache">
-    <button class="lien retour" onclick="vue('plus')">← Plus</button>
+    <button class="lien retour" onclick="vue('plus')">← Menu</button>
     <h1 class="titre-ecran">Importer mes <span data-mot="clientes|clients">clientes</span></h1>
     <p class="discret" style="margin-top:-6px">Retrouve tes <span data-mot="clientes|clients">clientes</span> dans l'application sans tout retaper. Les noms déjà présents ne sont pas ajoutés en double.</p>
     <div class="carte">
@@ -532,14 +533,14 @@
 
   <!-- ============ ABONNEMENT ============ -->
   <section id="v-abonnement" class="cache">
-    <button class="lien retour" onclick="vue('plus')">← Plus</button>
+    <button class="lien retour" onclick="vue('plus')">← Menu</button>
     <h1 class="titre-ecran">Mon abonnement</h1>
     <div id="contenuAbo"></div>
   </section>
 
   <!-- ============ TARIFS ============ -->
   <section id="v-tarifs" class="cache">
-    <button class="lien retour" onclick="vue('plus')">← Plus</button>
+    <button class="lien retour" onclick="vue('plus')">← Menu</button>
     <div class="m-services">
     <h1 class="titre-ecran" id="titrePrestations">Prestations</h1>
     <p class="discret" style="margin-top:-6px">Pour chaque prestation : nom, prix et durée en minutes (pour l'agenda et ton taux horaire).</p>
@@ -563,7 +564,7 @@
 
   <!-- ============ OFFRES ============ -->
   <section id="v-offres" class="cache">
-    <button class="lien retour" onclick="vue('plus')">← Plus</button>
+    <button class="lien retour" onclick="vue('plus')">← Menu</button>
     <h1 class="titre-ecran">Offres et fidélité</h1>
     <div id="carteFidelite" class="m-fidelite"></div>
     <div class="m-offres">

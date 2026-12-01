@@ -401,8 +401,8 @@ body.sans-offres.sans-fidelite .m-offres-ou-fidelite { display: none !important;
 .appbar { display: flex; align-items: center; gap: 14px; padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: 16px; }
 .appbar-texte { flex: 1; min-width: 0; }
 .appbar-bouton {
-  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px; border: none; background: rgba(255, 255, 255, .16); color: #fff;
-  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  flex: 0 0 auto; height: 48px; padding: 0 16px 0 13px; border-radius: 14px; border: none; background: rgba(255, 255, 255, .18); color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; font: inherit; font-size: 15px; font-weight: 700;
 }
 .appbar-bouton:active { transform: scale(.94); }
 @media (min-width: 720px) { .appbar { padding-left: calc((100vw - 680px) / 2); padding-right: calc((100vw - 680px) / 2); } }
@@ -652,7 +652,7 @@ body.entete-compact .logo-entete { width: 38px; height: 38px; border-radius: 12p
 body.entete-compact .logo-entete.logo-emoji { font-size: 20px; }
 body.entete-compact .appbar .titre { font-size: 18px; -webkit-line-clamp: 1; }
 body.entete-compact .appbar .sous { opacity: 0; max-height: 0; margin-top: 0; }
-body.entete-compact .appbar-bouton { width: 38px; height: 38px; }
+body.entete-compact .appbar-bouton { height: 40px; padding: 0 13px 0 11px; }
 body.entete-compact .bandeau { top: 62px; }
 
 @media (prefers-reduced-motion: reduce) {
