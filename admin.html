@@ -340,7 +340,7 @@ function afficherSalons() {
 }
 function actionSalon(id, action, extra) {
   message('⏳ Enregistrement…', 8000);
-  appel(Object.assign({ op: 'salon', id: id, action: action }, extra || {}))
+  appel(Object.assign({ op: 'salon', id: id, faire: action }, extra || {}))
     .then(function (d) { donnees = d; toutAfficher(); message('✅ Fait.'); })
     .catch(function (e) { message('⚠️ ' + e.message, 5000); });
 }
