@@ -213,8 +213,10 @@ function validerOubli() {
     .catch(e => erreur(e.horsLigne ? 'Pas d\'internet : réessaie quand le réseau revient.' : e))
     .finally(() => { b.disabled = false; });
 }
+let pinAVerifier = false; // code tout juste tapé, pas encore accepté par le serveur
 function validerPin() {
   PIN = $('pin').value.trim();
+  pinAVerifier = true;
   $('v-pin').classList.add('cache'); $('chargement').classList.remove('cache');
   charger();
 }
@@ -232,11 +234,11 @@ function charger() {
   // puis on les remplace par celles du Google Sheet dès qu'elles arrivent.
   let dejaAffiche = false;
   const memo = lsGet(CLE_DONNEES);
-  if (memo && !initFait) {
+  if (memo && !initFait && !pinAVerifier) {
     try { D = JSON.parse(memo); $('chargement').classList.add('cache'); init(); dejaAffiche = true; majBandeauSync(true); } catch (e) { D = null; }
   }
   api('donnees').then(j => {
-    lsSet(CLE_PIN, PIN);
+    lsSet(CLE_PIN, PIN); pinAVerifier = false;
     horsLigne = false; majBandeauSync(false);
     if (dejaAffiche) majTout(j.data);
     else { D = j.data; lsSet(CLE_DONNEES, JSON.stringify(D)); $('chargement').classList.add('cache'); init(); }
@@ -245,6 +247,7 @@ function charger() {
   }).catch(e => {
     majBandeauSync(false);
     if (e.message === 'PIN' || /essais/.test(e.message)) {
+      pinAVerifier = false;
       if (dejaAffiche) { Object.keys(ONGLET_DE).forEach(x => $('v-' + x).classList.add('cache')); D = null; initFait = false; }
       if (e.message === 'PIN') { lsDel(CLE_PIN); PIN = ''; return demanderPin('❌ Code incorrect, réessaie.'); }
       return demanderPin('⛔ ' + e.message);
@@ -329,6 +332,7 @@ function rafraichir() {
 /* Écrans et onglet du bas correspondant (les sous-écrans allument leur onglet parent) */
 const ONGLET_DE = { accueil: 'accueil', agenda: 'agenda', nouvelle: 'nouvelle', clientes: 'clientes', fiche: 'clientes', bilan: 'bilan', plus: '', reglages: '', import: '', abonnement: '', tarifs: '', offres: '', achats: 'bilan', recettes: 'bilan', stats: 'bilan', historique: 'bilan' };
 function vue(v) {
+  if (!$('v-pin').classList.contains('cache')) return; // écran du code affiché : rien ne s'ouvre derrière
   const avant = vueActive;
   vueActive = v;
   fermerGlisses();
@@ -352,6 +356,7 @@ function vue(v) {
 
 /** Bouton + du bas : ouvre une saisie (neuve si la précédente vient d'être enregistrée). */
 function ouvrirSaisie() {
+  if (!$('v-pin').classList.contains('cache')) return;
   if (abonnementBloque()) return afficherPaywall();
   if (!$('succes').classList.contains('cache')) nouvelleSaisie();
   vue('nouvelle');
