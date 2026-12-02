@@ -131,7 +131,7 @@ async function envoyerAttente() {
   } finally {
     envoiEnCours = false;
   }
-  if (envoyees) { horsLigne = false; majTout(dernieres); message('✅ ' + (envoyees > 1 ? envoyees + ' saisies enregistrées' : 'Saisie enregistrée') + ' dans le Google Sheet.', 2500); }
+  if (envoyees) { horsLigne = false; majTout(dernieres); message('✅ ' + (envoyees > 1 ? envoyees + ' saisies enregistrées' : 'Saisie enregistrée') + '.', 2500); }
   majBandeau();
 }
 
@@ -144,7 +144,7 @@ function majBandeau() {
   b.classList.remove('cache');
   b.textContent = horsLigne
     ? '📴 Pas d\'internet' + (n ? ' · ' + n + ' saisie' + (n > 1 ? 's' : '') + ' en attente, envoi automatique au retour du réseau' : ' · données du dernier chargement')
-    : '⏳ Enregistrement dans le Google Sheet…' + (n > 1 ? ' (' + n + ')' : '');
+    : '⏳ Sauvegarde…' + (n > 1 ? ' (' + n + ')' : '');
 }
 window.addEventListener('online', () => { horsLigne = false; envoyerAttente(); });
 window.addEventListener('offline', () => { horsLigne = true; majBandeau(); });
