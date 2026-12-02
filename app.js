@@ -154,6 +154,7 @@ setInterval(envoyerAttente, 30000);
 PIN = lsGet(CLE_PIN) || '';
 
 function demanderPin(msg) {
+  Object.keys(ONGLET_DE).forEach(x => $('v-' + x).classList.add('cache'));
   $('chargement').classList.add('cache');
   $('v-pin').classList.remove('cache');
   $('pinMsg').textContent = msg || '';
@@ -332,7 +333,8 @@ function rafraichir() {
 /* Écrans et onglet du bas correspondant (les sous-écrans allument leur onglet parent) */
 const ONGLET_DE = { accueil: 'accueil', agenda: 'agenda', nouvelle: 'nouvelle', clientes: 'clientes', fiche: 'clientes', bilan: 'bilan', plus: '', reglages: '', import: '', abonnement: '', tarifs: '', offres: '', achats: 'bilan', recettes: 'bilan', stats: 'bilan', historique: 'bilan' };
 function vue(v) {
-  if (!$('v-pin').classList.contains('cache')) return; // écran du code affiché : rien ne s'ouvre derrière
+  // Tant que l'appli n'est pas ouverte (chargement, code demandé), les boutons n'ouvrent rien.
+  if (!initFait || !$('v-pin').classList.contains('cache')) return;
   const avant = vueActive;
   vueActive = v;
   fermerGlisses();
@@ -356,7 +358,7 @@ function vue(v) {
 
 /** Bouton + du bas : ouvre une saisie (neuve si la précédente vient d'être enregistrée). */
 function ouvrirSaisie() {
-  if (!$('v-pin').classList.contains('cache')) return;
+  if (!initFait || !$('v-pin').classList.contains('cache')) return;
   if (abonnementBloque()) return afficherPaywall();
   if (!$('succes').classList.contains('cache')) nouvelleSaisie();
   vue('nouvelle');
