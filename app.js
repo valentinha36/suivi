@@ -1442,6 +1442,11 @@ function tauxHoraire(lignes) {
 
 /* ======================= CHIFFRES CALCULÉS DEPUIS L'HISTORIQUE ======================= */
 const montant = r => typeof r.caApres === 'number' ? r.caApres : 0;
+/** TVA : un taux pour les prestations, un pour les ventes de produits (vide = même taux que les prestations). */
+const aTva = () => !!(P().tva || P().tvaVente);
+const tauxTva = r => r && r.nature === 'Vente' && P().tvaVente ? P().tvaVente : (P().tva || 0);
+const htDe = r => montant(r) / (1 + tauxTva(r) / 100);
+const tauxTexte = t => t.toLocaleString('fr-FR') + ' %';
 const anneeDe = r => Number(String(r.iso).slice(0, 4));
 const moisDe = r => Number(String(r.iso).slice(5, 7)) - 1;
 const cleTri = r => r.iso + ' ' + (heureVersChamp(r.heure) || '00:00') + ' ' + String(r.id).replace(/\d+/g, n => n.padStart(6, '0'));
@@ -1620,10 +1625,12 @@ function afficherRecettes() {
   e.appendChild(el('h1', '', 'Livre des recettes – ' + periodeRecettes()));
   e.appendChild(el('p', '', [D.reglages && D.reglages.nomSalon, D.reglages && D.reglages.metier].filter(Boolean).join(' · ')));
   e.appendChild(el('p', '', 'Montants encaissés TTC, dans l\'ordre chronologique. Édité le ' + new Date().toLocaleDateString('fr-FR') + '.'));
-  const tva = P().tva, rv = $('recTva');
-  if (tva) {
-    const ht = total / (1 + tva / 100);
-    rv.textContent = 'Dont TVA ' + tva.toLocaleString('fr-FR') + ' % : ' + euros(total - ht) + ' · total HT : ' + euros(ht) + '.';
+  const rv = $('recTva');
+  if (aTva()) {
+    const ht = lignes.reduce((s, r) => s + htDe(r), 0);
+    const tS = P().tva || 0, tV = P().tvaVente || tS;
+    const taux = aVentes() && aServices() && tS !== tV ? ' (prestations ' + tauxTexte(tS) + ', ventes ' + tauxTexte(tV) + ')' : ' ' + tauxTexte(aServices() ? tS : tV);
+    rv.textContent = 'Dont TVA' + taux + ' : ' + euros(total - ht) + ' · total HT : ' + euros(ht) + '.';
   } else rv.textContent = 'TVA non applicable, art. 293 B du CGI.';
   e.appendChild(el('p', '', rv.textContent));
   if (aVentes()) {
@@ -1636,12 +1643,11 @@ function exporterRecettes() {
   const lignes = lignesRecettes();
   const champ = v => { const t = String(v === null || v === undefined ? '' : v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   const nombreFr = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
-  const tva = P().tva;
-  const htDe = v => v / (1 + (tva || 0) / 100);
+  const tva = aTva();
   const nat = aVentes();
-  const csv = [['Date', 'N° de pièce'].concat(nat ? ['Nature'] : [], [M('Cliente', 'Client'), nat ? 'Détail' : 'Nature de la prestation', 'Montant encaissé TTC (€)'], tva ? ['Montant HT (€)', 'TVA (€)'] : [], ['Mode de règlement', 'Réduction appliquée'])]
+  const csv = [['Date', 'N° de pièce'].concat(nat ? ['Nature'] : [], [M('Cliente', 'Client'), nat ? 'Détail' : 'Nature de la prestation', 'Montant encaissé TTC (€)'], tva ? ['Taux de TVA (%)', 'Montant HT (€)', 'TVA (€)'] : [], ['Mode de règlement', 'Réduction appliquée'])]
     .concat(lignes.map(r => [r.date, r._num].concat(nat ? [r.nature || 'Prestation'] : [], [r.client, r.prestation, r.caApres !== null ? nombreFr(r.caApres) : ''])
-      .concat(tva ? [r.caApres !== null ? nombreFr(htDe(r.caApres)) : '', r.caApres !== null ? nombreFr(r.caApres - htDe(r.caApres)) : ''] : [], [r.paiement || '', r.libelle || ''])))
+      .concat(tva ? [String(tauxTva(r)).replace('.', ','), r.caApres !== null ? nombreFr(htDe(r)) : '', r.caApres !== null ? nombreFr(r.caApres - htDe(r)) : ''] : [], [r.paiement || '', r.libelle || ''])))
     .concat([['', ''].concat(nat ? [''] : [], ['', 'TOTAL', nombreFr(lignes.reduce((s, r) => s + montant(r), 0))])])
     .concat([[tva ? '' : 'TVA non applicable, art. 293 B du CGI']])
     .map(l => l.map(champ).join(';')).join('\r\n');
@@ -2133,8 +2139,11 @@ function afficherReglagesEcran() {
     champ(b5, 'regUrssafVente', aServices() ? 'Taux de cotisations des ventes (%, facultatif)' : 'Taux de cotisations URSSAF (%, facultatif)', p.urssafVente, { inputMode: 'decimal', placeholder: 'ex. 12,3' },
       aServices() ? 'Plus bas que pour les prestations. Ton taux est dans ton espace URSSAF.' : 'Pour estimer ce qu\'il faut mettre de côté. Ton taux est dans ton espace URSSAF.');
   }
-  champ(b5, 'regTva', 'Taux de TVA (%, facultatif)', p.tva, { inputMode: 'decimal', placeholder: 'vide = TVA non applicable' },
+  const deux = aVentes() && aServices();
+  champ(b5, 'regTva', deux ? 'Taux de TVA des prestations (%, facultatif)' : 'Taux de TVA (%, facultatif)', p.tva, { inputMode: 'decimal', placeholder: 'vide = TVA non applicable' },
     'Laisse vide si tu es en franchise de TVA (cas de la plupart des micro-entreprises) : le livre des recettes indique « TVA non applicable, art. 293 B du CGI ».');
+  if (deux) champ(b5, 'regTvaVente', 'Taux de TVA des ventes de produits (%, facultatif)', p.tvaVente, { inputMode: 'decimal', placeholder: 'vide = même taux que les prestations' },
+    'Souvent 20 %, mais 5,5 % pour les produits alimentaires (compléments, boissons…). Vérifie auprès des impôts ou de ton comptable.');
 
   // Code
   const b6 = bloc('Code d\'accès');
@@ -2193,7 +2202,7 @@ function sauverReglages() {
     nom: v('regNom'), metier: regEdition.metier, mot: regEdition.mot, modules: regEdition.modules, pin,
     email: $('regEmail') ? v('regEmail') : undefined,
     plus: { couleur: regEdition.couleur, logo: regEdition.logo, avis: v('regAvis'), relance: v('regRelance'), deplacement: v('regDeplacement'),
-      objectif: v('regObjectif'), seuil: v('regSeuil'), urssaf: v('regUrssaf'), activite: regEdition.activite, tva: v('regTva'),
+      objectif: v('regObjectif'), seuil: v('regSeuil'), urssaf: v('regUrssaf'), activite: regEdition.activite, tva: v('regTva'), tvaVente: $('regTvaVente') ? v('regTvaVente') : (P().tvaVente || ''),
       seuilVente: $('regSeuilVente') ? v('regSeuilVente') : (P().seuilVente || ''), urssafVente: $('regUrssafVente') ? v('regUrssafVente') : (P().urssafVente || '') },
   };
   const b = $('btnReglages'); b.disabled = true; b.textContent = 'Enregistrement…';
