@@ -295,7 +295,7 @@ function init() {
       afficherClientes();
     });
     document.querySelectorAll('#periodesStats .puce').forEach(b => b.onclick = () => {
-      periodeStats = b.dataset.p;
+      periodeStats = b.dataset.p; $('moisStats').value = '';
       document.querySelectorAll('#periodesStats .puce').forEach(x => x.classList.toggle('on', x === b));
       afficherStats();
     });
@@ -1671,13 +1671,31 @@ function statsProduits(dansPeriode) {
   });
 }
 
+/** Mois « AAAA-MM » décalé de n mois. */
+function moisDecale(m, n) { const d = new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+/** Liste « Choisir un mois » : les mois depuis janvier de l'an dernier (déjà sur le téléphone). */
+function remplirMoisStats() {
+  const s = $('moisStats'); if (!s) return;
+  const garde = s.value, fin = D.aujourdHuiIso.slice(0, 7), debut = (Number(fin.slice(0, 4)) - 1) + '-01';
+  s.innerHTML = ''; s.appendChild(new Option('Choisir un mois…', ''));
+  for (let m = fin; m >= debut; m = moisDecale(m, -1)) s.appendChild(new Option(MOIS[Number(m.slice(5, 7)) - 1] + ' ' + m.slice(0, 4), m));
+  s.value = garde;
+}
+function choisirMoisStats(m) {
+  periodeStats = m ? 'm:' + m : 'annee';
+  document.querySelectorAll('#periodesStats .puce').forEach(x => x.classList.toggle('on', !m && x.dataset.p === 'annee'));
+  afficherStats();
+}
 function afficherStats() {
   if (!D) return;
   if (periodeStats === 'tout' && D.journalPartiel) return chargerJournalComplet(afficherStats);
-  const auj = jourMs(D.aujourdHuiIso);
+  remplirMoisStats();
+  const moisAuj = D.aujourdHuiIso.slice(0, 7);
+  const mois = periodeStats === 'mois' ? moisAuj : periodeStats === 'moisPrec' ? moisDecale(moisAuj, -1) : periodeStats.indexOf('m:') === 0 ? periodeStats.slice(2) : '';
   const dansPeriode = r => periodeStats === 'tout' ? true
-    : periodeStats === 'annee' ? anneeDe(r) === D.annee
-    : r.iso <= D.aujourdHuiIso && auj - jourMs(r.iso) < 365 * 864e5;
+    : mois ? String(r.iso).slice(0, 7) === mois
+    : periodeStats === 'anneePrec' ? anneeDe(r) === D.annee - 1
+    : anneeDe(r) === D.annee;
   majNature();
   if (avecVentes()) statsProduits(dansPeriode);
   // Toutes les saisies prises en compte : prestations et/ou ventes (les ventes au comptoir n'ont pas de client)
@@ -1895,6 +1913,25 @@ function afficherAgenda() {
 
 /* Fenêtre de rendez-vous */
 let rdvChoisis = [];
+/** Durée (min) d'une prestation pour l'agenda : celle du tarif, sinon celle écrite dans le nom (« (1 h) », « (+30 min) »). */
+function dureePresta(nom) {
+  const t = (D.tarifs || []).find(x => x.nom === nom);
+  if (t && t.duree > 0) return t.duree;
+  const h = String(nom).match(/\(\s*\+?\s*(\d+)\s*h(?:\s*(\d+))?/i);
+  if (h) return Number(h[1]) * 60 + Number(h[2] || 0);
+  const m = String(nom).match(/\(\s*\+?\s*(\d+)\s*min/i);
+  return m ? Number(m[1]) : 0;
+}
+/** Durée totale des prestations cochées (celles sans durée connue ne comptent pas). */
+const dureeChoisie = () => rdvChoisis.reduce((s, n) => s + dureePresta(n), 0);
+function mettreDureeRdv(d) {
+  const sd = $('rdvDuree');
+  if (!Array.from(sd.options).some(o => Number(o.value) === d)) {
+    sd.appendChild(new Option(dureeTexte(d), d));
+    Array.from(sd.options).sort((a, b) => a.value - b.value).forEach(o => sd.appendChild(o));
+  }
+  sd.value = d;
+}
 function ouvrirRdv(r, pre) {
   rdvEdition = r || null;
   $('rdvTitre').textContent = r ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous';
@@ -1918,8 +1955,8 @@ function ouvrirRdv(r, pre) {
       if (i >= 0) rdvChoisis.splice(i, 1); else rdvChoisis.push(t.nom);
       b.classList.toggle('on', i < 0);
       $('rdvPrestation').value = rdvChoisis.join(' + ');
-      const d = dureeDe(rdvChoisis.join(' + '));
-      if (d) { const sd = $('rdvDuree'); if (!Array.from(sd.options).some(o => Number(o.value) === d)) sd.appendChild(new Option(dureeTexte(d), d)); sd.value = d; }
+      const d = dureeChoisie();
+      if (d) mettreDureeRdv(d);
     };
     z.appendChild(b);
   });
@@ -1939,6 +1976,8 @@ function sauverRdv() {
   if (!r.client) return message(M('👉 Indique la cliente.', '👉 Indique le client.'));
   if (!r.date) return message('👉 Indique la date.');
   if (!/^\d{2}:\d{2}$/.test(r.heure)) return message('👉 Indique l\'heure.');
+  const mini = dureeChoisie();
+  if (mini > r.duree) { mettreDureeRdv(mini); return message('👉 Les prestations choisies durent ' + dureeTexte(mini) + ' : durée ajustée. Touche à nouveau Enregistrer.', 5000); }
   const debut = minutes(r.heure), fin = debut + r.duree;
   const conflit = agenda().find(x => x.id !== r.id && x.iso === r.date && x.statut !== 'annulé' && minutes(x.heure) < fin && minutes(x.heure) + (x.duree || 30) > debut);
   if (conflit && !confirm('Attention : ce créneau chevauche le rendez-vous de ' + conflit.client + ' (' + conflit.heure + ' – ' + finRdv(conflit) + ').\n\nEnregistrer quand même ?')) return;

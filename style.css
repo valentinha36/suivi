@@ -199,6 +199,7 @@ body.en-saisie { padding-bottom: calc(var(--nav-h) + 96px + env(safe-area-inset-
 /* ---------- Clients ---------- */
 .filtres { display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 4px; scrollbar-width: none; }
 .filtres::-webkit-scrollbar { display: none; }
+.mois-stats { margin: 8px 0 4px; width: auto; max-width: 100%; }
 .puce {
   flex: 0 0 auto; padding: 9px 14px; min-height: 40px; border-radius: 999px; border: 1.5px solid var(--trait); background: var(--carte);
   font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; color: var(--texte-2);

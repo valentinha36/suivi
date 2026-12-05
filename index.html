@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
 <header class="appbar">
@@ -422,10 +422,13 @@
     <button class="lien retour" onclick="vue('bilan')">← Bilan</button>
     <h1 class="titre-ecran">Statistiques</h1>
     <div class="filtres" id="periodesStats">
+      <button class="puce" data-p="mois">Ce mois-ci</button>
+      <button class="puce" data-p="moisPrec">Mois dernier</button>
       <button class="puce on" data-p="annee">Cette année</button>
-      <button class="puce" data-p="12m">12 derniers mois</button>
+      <button class="puce" data-p="anneePrec">Année dernière</button>
       <button class="puce" data-p="tout">Depuis le début</button>
     </div>
+    <select id="moisStats" class="mois-stats" aria-label="Choisir un mois précis" onchange="choisirMoisStats(this.value)"></select>
     <div class="segment segment-nature segment-stats m-mixte" id="natureStats" role="tablist" aria-label="Chiffres à afficher">
       <button data-n="tout" class="on" onclick="choisirNature('tout')">Tout</button>
       <button data-n="services" onclick="choisirNature('services')">Prestations</button>
@@ -692,6 +695,6 @@
   </button>
 </nav>
 <div id="msg" class="msg" role="status"></div>
-<script src="app.js?v=54"></script>
+<script src="app.js?v=55"></script>
 </body>
 </html>
