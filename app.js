@@ -788,6 +788,17 @@ function pointsFidelite(c) {
   return pts;
 }
 
+/** Clients venus pour la première fois ce mois-ci (prestation ou achat). */
+function nouvellesDuMois() {
+  const mois = D.aujourdHuiIso.slice(0, 7), premiere = {}, nb = {};
+  (aServices() ? D.journal : []).concat(aVentes() ? ventes() : []).forEach(r => {
+    if (!r.cle || !r.iso) return;
+    if (!premiere[r.cle] || r.iso < premiere[r.cle]) premiere[r.cle] = r.iso;
+  });
+  // Journal partiel (années anciennes pas chargées) : nouveau seulement si tous ses passages sont dans les données
+  (aServices() ? D.journal : []).forEach(r => { if (r.cle) nb[r.cle] = (nb[r.cle] || 0) + 1; });
+  return c => premiere[c.cle] && premiere[c.cle].slice(0, 7) === mois && (!D.journalPartiel || !aServices() || (nb[c.cle] || 0) >= c.total);
+}
 function afficherClientes() {
   const q = norm($('rechercheClientes').value);
   const box = $('listeClientes'); box.innerHTML = '';
@@ -796,6 +807,8 @@ function afficherClientes() {
   if (filtre === 'anniv') liste = liste.filter(anniversaireCeMois);
   if (filtre === 'absente') liste = liste.filter(absente);
   if (filtre === 'regulieres') liste = liste.filter(c => c.total >= 5);
+  if (filtre === 'nouvelles') liste = liste.filter(nouvellesDuMois());
+  if (filtre === 'acheteuses') liste = liste.filter(c => achatsDe(c.cle) > 0);
   const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr');
   liste.sort({
     nom: parNom,
