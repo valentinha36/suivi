@@ -37,7 +37,7 @@
     <div class="intro">
       <div class="marque">SoRyo</div>
       <h1>Ton application de suivi clients</h1>
-      <p class="essai">30 jours gratuits, sans carte bancaire</p>
+      <p class="essai" id="offre">30 jours gratuits, sans carte bancaire</p>
       <p>Note tes prestations en quelques secondes, fidélise tes clients et suis ton chiffre d'affaires, depuis ton téléphone.</p>
       <ul class="atouts">
         <li>✓ Fidélité automatique et rappels par SMS</li>
@@ -129,7 +129,7 @@ var SERVEUR = 'https://script.google.com/macros/s/AKfycbxWejimyOL5FGpNqy3qYO6JLQ
 var METIERS = [['Onglerie', '💅'], ['Coiffure et barbier', '✂️'], ['Esthétique', '🌸'], ['Bien-être', '🌿'], ['Tatouage et piercing', '✒️'],
   ['Sport et coaching', '🏋️'], ['Cours et formation', '📚'], ['Services aux animaux', '🐾'], ['Services à domicile', '🏠'],
   ['Couture et retouches', '🧵'], ['Photographie', '📷'], ['Conseil et accompagnement', '🧭'], ['Transport de personnes', '🚗']];
-var metier = '', activiteChoisie = '', couleur = 'SoRyo', debut = Date.now(), resultat = null;
+var invitation = '', metier = '', activiteChoisie = '', couleur = 'SoRyo', debut = Date.now(), resultat = null;
 // Couleurs de l'application : [accent, foncé, moyen, clair] (mêmes thèmes que l'application)
 var COULEURS = {
   'SoRyo': ['#2b2f3a', '#0e0f13', '#1d2027', '#efe9dc', '#14161c'],
@@ -157,7 +157,7 @@ appliquerCouleur(couleur);
 function $(id) { return document.getElementById(id); }
 
 METIERS.forEach(function (m) {
-  var b = document.createElement('button'); b.className = 'presta'; b.textContent = m[1] + ' ' + m[0];
+  var b = document.createElement('button'); b.className = 'presta'; b.textContent = m[1] + ' ' + m[0]; b.dataset.m = m[0];
   b.onclick = function () { metier = m[0]; document.querySelectorAll('#metiers .presta').forEach(function (x) { x.classList.toggle('on', x === b); }); };
   $('metiers').appendChild(b);
 });
@@ -165,10 +165,31 @@ document.querySelectorAll('#activites .puce').forEach(function (b) {
   b.onclick = function () { activiteChoisie = b.dataset.a; document.querySelectorAll('#activites .puce').forEach(function (x) { x.classList.toggle('on', x === b); }); };
 });
 
+/** Lien d'invitation (?inv=CODE) : métier et activité préchoisis, offre affichée. */
+function choisirMetier(nom) { var b = document.querySelector('#metiers .presta[data-m="' + nom + '"]'); if (b) b.click(); }
+function choisirActivite(a) { var b = document.querySelector('#activites .puce[data-a="' + a + '"]'); if (b) b.click(); }
+(function () {
+  var q = new URLSearchParams(location.search), code = (q.get('inv') || '').toUpperCase();
+  if (q.get('metier')) choisirMetier(q.get('metier'));
+  if (!/^[A-Z0-9]{12}$/.test(code)) return;
+  fetch(SERVEUR, { method: 'POST', credentials: 'omit', body: JSON.stringify({ action: 'invitation', code: code }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      var i = j && j.ok && j.data;
+      if (!i || !i.valable) { $('offre').textContent = 'Ce lien d\'invitation a déjà servi. Tu peux quand même t\'inscrire : 30 jours gratuits.'; return; }
+      invitation = code;
+      if (i.metier) choisirMetier(i.metier);
+      if (i.activite) choisirActivite(i.activite);
+      $('offre').textContent = '🎁 Invitation : ' + (i.apres === 'gratuit' ? 'offert à vie, sans carte bancaire'
+        : i.mois + ' mois offert' + (i.mois > 1 ? 's' : '') + ', sans carte bancaire');
+    })
+    .catch(function () { /* hors ligne : inscription normale */ });
+})();
+
 function refus(t) { $('erreurForm').textContent = '👉 ' + t; }
 function creer() {
   $('erreurForm').textContent = '';
-  var f = { nom: $('nom').value.trim(), metier: metier, activite: activiteChoisie, couleur: couleur, pin: $('pin').value.trim(), email: $('email').value.trim(), site: $('site').value };
+  var f = { nom: $('nom').value.trim(), metier: metier, activite: activiteChoisie, couleur: couleur, pin: $('pin').value.trim(), email: $('email').value.trim(), site: $('site').value, invitation: invitation };
   if (f.nom.length < 2) return refus('Indique le nom de ton activité.');
   if (!f.metier) return refus('Choisis ton métier.');
   if (!f.activite) return refus('Dis-nous ce que tu fais : prestations, vente ou les deux.');

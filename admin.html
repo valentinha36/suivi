@@ -68,6 +68,7 @@
       <button class="puce on" data-o="vue">Vue d'ensemble</button>
       <button class="puce" data-o="salons">Salons</button>
       <button class="puce" data-o="reglages">Réglages</button>
+      <button class="puce" data-o="invitations" aria-label="Inviter" title="Inviter une pro">+</button>
     </div>
 
     <section id="o-vue">
@@ -117,6 +118,48 @@
       </div>
       <p class="discret" id="nbListe"></p>
       <div id="liste"></div>
+    </section>
+
+    <section id="o-invitations" class="cache">
+      <div class="carte">
+        <div class="ligne1">Nouveau lien d'invitation</div>
+        <div class="aide" style="margin-top:4px">Le lien ouvre la page d'inscription déjà réglée. Il ne sert qu'une fois.</div>
+        <label class="etiquette" for="invPour">Pour (facultatif, visible par toi seul)</label>
+        <input type="text" id="invPour" maxlength="40" placeholder="ex. Cousine Julie">
+        <label class="etiquette" for="invMetier">Métier</label>
+        <select id="invMetier"></select>
+        <label class="etiquette">Activité</label>
+        <div class="paiements" id="invActivite">
+          <button class="puce on" data-a="services">Prestations</button>
+          <button class="puce" data-a="vente">Vente</button>
+          <button class="puce" data-a="mixte">Les deux</button>
+        </div>
+        <label class="etiquette">Offre</label>
+        <div class="paiements" id="invApres">
+          <button class="puce on" data-p="normal">Tarif normal</button>
+          <button class="puce" data-p="gratuit">0 € (gratuit à vie)</button>
+        </div>
+        <div id="invDuree"><label class="etiquette">Durée offerte</label>
+        <div class="paiements" id="invMois">
+          <button class="puce on" data-m="1">1 mois</button>
+          <button class="puce" data-m="2">2 mois</button>
+          <button class="puce" data-m="3">3 mois</button>
+          <button class="puce" data-m="6">6 mois</button>
+          <button class="puce" data-m="12">12 mois</button>
+        </div></div>
+        <button class="gros" id="btnInviter" onclick="creerInvitation()" style="margin-top:14px">Créer le lien</button>
+      </div>
+      <div class="carte cache" id="invNouvelle">
+        <div class="ligne1">Lien prêt à envoyer</div>
+        <div class="ligne2" id="invResume"></div>
+        <input type="text" id="invLien" readonly style="margin-top:8px" aria-label="Lien d'invitation">
+        <div class="quand" style="margin-top:8px">
+          <button class="gros secondaire" onclick="copierInvitation()">Copier</button>
+          <a class="gros bouton-lien" id="invSms" href="#">Envoyer par SMS</a>
+        </div>
+      </div>
+      <p class="discret" id="invNb"></p>
+      <div id="invListe"></div>
     </section>
 
     <section id="o-reglages" class="cache">
@@ -226,7 +269,7 @@ function toutAfficher() {
   donnees.salons.forEach(function (s) { s.act = activite(s); s.abo = s.abo || { statut: 'gratuit' }; });
   appliquerTheme(donnees.reglages);
   $('sous').textContent = 'Mis à jour à ' + new Date(donnees.maintenant).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  afficherVue(); afficherSalons(); afficherReglages();
+  afficherVue(); afficherSalons(); afficherReglages(); afficherInvitations();
   $('chargement').classList.add('cache'); $('connexion').classList.add('cache'); $('tableau').classList.remove('cache');
 }
 
@@ -374,10 +417,83 @@ function sauverReglages() {
     .finally(function () { b.disabled = false; b.textContent = 'Enregistrer les réglages'; });
 }
 
+/* ---------- Invitations ---------- */
+var METIERS_INV = ['Onglerie', 'Coiffure et barbier', 'Esthétique', 'Bien-être', 'Tatouage et piercing', 'Sport et coaching', 'Cours et formation',
+  'Services aux animaux', 'Services à domicile', 'Couture et retouches', 'Photographie', 'Conseil et accompagnement', 'Transport de personnes'];
+var ACTIVITE_INV = { services: 'Prestations', vente: 'Vente', mixte: 'Les deux' };
+METIERS_INV.forEach(function (m) { var o = el('option', '', m); o.value = m; $('invMetier').appendChild(o); });
+function choixInv(id, attr) { var b = document.querySelector('#' + id + ' .puce.on'); return b ? b.dataset[attr] : ''; }
+['invActivite', 'invMois', 'invApres'].forEach(function (id) {
+  document.querySelectorAll('#' + id + ' .puce').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('#' + id + ' .puce').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $('invDuree').classList.toggle('cache', choixInv('invApres', 'p') === 'gratuit');
+    };
+  });
+});
+function resumeInv(i) {
+  return [i.metier, ACTIVITE_INV[i.activite] || '',
+    i.apres === 'gratuit' ? 'gratuit à vie' : i.mois + ' mois offert' + (i.mois > 1 ? 's' : '') + ' puis tarif normal'].filter(Boolean).join(' · ');
+}
+function texteSms(i) {
+  return 'Bonjour ! Voici ton invitation à SoRyo, l\'appli de suivi clients : ' +
+    (i.apres === 'gratuit' ? 'offerte à vie' : i.mois + ' mois offert' + (i.mois > 1 ? 's' : '') + ', sans carte bancaire') +
+    '. Crée ton application ici : ' + i.lien;
+}
+function creerInvitation() {
+  var b = $('btnInviter'); b.disabled = true; b.textContent = 'Création…';
+  appel({ op: 'invitation', metier: $('invMetier').value, activite: choixInv('invActivite', 'a'), mois: Number(choixInv('invMois', 'm')),
+    apres: choixInv('invApres', 'p'), pour: $('invPour').value.trim() })
+    .then(function (d) {
+      donnees = d; toutAfficher();
+      var i = (d.invitations || []).filter(function (x) { return x.code === d.nouvelle; })[0];
+      if (i) montrerInvitation(i);
+      $('invPour').value = ''; message('✅ Lien créé.');
+    })
+    .catch(function (e) { message('⚠️ ' + e.message, 6000); })
+    .finally(function () { b.disabled = false; b.textContent = 'Créer le lien'; });
+}
+function montrerInvitation(i) {
+  $('invNouvelle').classList.remove('cache');
+  $('invResume').textContent = (i.pour ? i.pour + ' · ' : '') + resumeInv(i);
+  $('invLien').value = i.lien;
+  $('invSms').href = 'sms:?&body=' + encodeURIComponent(texteSms(i));
+  $('invNouvelle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function copierInvitation() {
+  var t = $('invLien').value;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
+    .then(function () { message('✅ Lien copié.'); })
+    .catch(function () { $('invLien').select(); document.execCommand('copy'); message('✅ Lien copié.'); });
+}
+function supprimerInvitation(i) {
+  if (!confirm('Supprimer ce lien ? Il ne fonctionnera plus.')) return;
+  appel({ op: 'invitation_supprimer', code: i.code })
+    .then(function (d) { donnees = d; toutAfficher(); if ($('invLien').value === i.lien) $('invNouvelle').classList.add('cache'); message('Lien supprimé.'); })
+    .catch(function (e) { message('⚠️ ' + e.message, 6000); });
+}
+function afficherInvitations() {
+  var l = donnees.invitations || [], z = $('invListe'); z.textContent = '';
+  $('invNb').textContent = l.length ? l.length + ' lien' + (l.length > 1 ? 's' : '') + ' créé' + (l.length > 1 ? 's' : '') : 'Aucun lien créé pour l\'instant.';
+  l.forEach(function (i) {
+    var k = el('div', 'carte'), h = el('div', 'ligne1');
+    h.appendChild(el('span', '', i.pour || 'Invitation'));
+    h.appendChild(el('span', '', i.salon ? '✓ utilisée' : 'en attente'));
+    k.appendChild(h);
+    k.appendChild(el('div', 'ligne2', resumeInv(i) + ' · créée le ' + dateFr(i.cree) + (i.salon ? ' · ' + (i.nomSalon || 'salon inscrit') + (i.utilisee ? ' le ' + dateFr(i.utilisee) : '') : '')));
+    var a = el('div', 'quand'); a.style.marginTop = '8px';
+    if (!i.salon) {
+      var v = el('button', 'puce', 'Voir le lien'); v.onclick = function () { montrerInvitation(i); }; a.appendChild(v);
+    }
+    var s = el('button', 'puce', 'Supprimer'); s.onclick = function () { supprimerInvitation(i); }; a.appendChild(s);
+    k.appendChild(a); z.appendChild(k);
+  });
+}
+
 document.querySelectorAll('#onglets .puce').forEach(function (b) {
   b.onclick = function () {
     document.querySelectorAll('#onglets .puce').forEach(function (x) { x.classList.toggle('on', x === b); });
-    ['vue', 'salons', 'reglages'].forEach(function (o) { $('o-' + o).classList.toggle('cache', o !== b.dataset.o); });
+    ['vue', 'salons', 'invitations', 'reglages'].forEach(function (o) { $('o-' + o).classList.toggle('cache', o !== b.dataset.o); });
   };
 });
 document.querySelectorAll('#filtres .puce').forEach(function (b) {
