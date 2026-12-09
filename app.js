@@ -968,6 +968,7 @@ function carteSaisie(r, avecNom) {
   const b = avecIco(el('button', 'lien', 'Modifier'), 'crayon');
   b.onclick = () => ouvrirModification(r.id);
   k.appendChild(b);
+  if (r.caApres !== null) k.appendChild(boutonRecu(() => ouvrirRecu('p', r.id)));
   return k;
 }
 
@@ -1225,11 +1226,15 @@ function initAchats() {
   const f = $('achatFiltre'); f.innerHTML = '';
   f.appendChild(new Option('Toutes les catégories', ''));
   D.categoriesAchats.forEach(c => f.appendChild(new Option(iconeCat(c) + ' ' + c, c)));
+  const p = $('achatPaiement'); p.innerHTML = '';
+  p.appendChild(new Option('Mode de règlement', ''));
+  (D.modesPaiement || []).forEach(m => p.appendChild(new Option(m, m)));
   resetAchat();
 }
 
 function resetAchat() {
   $('achatLibelle').value = ''; $('achatPrix').value = ''; $('achatQte').value = 1;
+  $('achatFournisseur').value = ''; $('achatPaiement').value = ''; $('achatPiece').value = '';
   $('achatDate').value = isoAujourdhui();
   categorieAchat = null; document.querySelectorAll('#achatCategories .presta').forEach(x => x.classList.remove('on'));
   majTotalAchat();
@@ -1247,7 +1252,8 @@ function enregistrerAchat() {
   if (!libelle) return message('👉 Indique ce que tu as acheté.');
   if (!categorieAchat) return message('👉 Choisis une catégorie.');
   if (!(pu > 0)) return message('👉 Indique le prix TTC.');
-  const a = { date: $('achatDate').value, libelle, categorie: categorieAchat, prixUnitaire: pu, quantite: q };
+  const a = { date: $('achatDate').value, libelle, categorie: categorieAchat, prixUnitaire: pu, quantite: q,
+    fournisseur: $('achatFournisseur').value.trim(), paiement: $('achatPaiement').value, piece: $('achatPiece').value.trim() };
   const item = { action: 'achat_ajouter', uid: uid(), extra: { a }, resume: libelle };
   $('btnAchat').disabled = true; $('btnAchat').textContent = 'Enregistrement…';
   api('achat_ajouter', { uid: item.uid, a })
@@ -1265,12 +1271,16 @@ function afficherAchats() {
   const total = liste.reduce((s, a) => s + a.total, 0);
   $('achatsResume').textContent = liste.length + ' achat' + (liste.length > 1 ? 's' : '') + ' · ' + euros(total) + ' TTC';
   const box = $('listeAchats'); box.innerHTML = '';
+  remplirAnneesRegistre();
+  const dl = $('listeFournisseurs'); dl.innerHTML = '';
+  Array.from(new Set(D.achats.map(x => x.fournisseur).filter(Boolean))).sort().forEach(n => dl.appendChild(new Option(n)));
   if (!liste.length) box.appendChild(el('p', 'discret', 'Aucun achat pour l\'instant.'));
   liste.forEach(a => {
     const k = el('div', 'carte');
     const l1 = el('div', 'ligne1'); l1.appendChild(el('span', '', iconeCat(a.categorie) + ' ' + a.libelle)); l1.appendChild(el('span', '', euros(a.total)));
     k.appendChild(l1);
-    k.appendChild(el('div', 'ligne2', a.date + ' · ' + a.categorie + (a.q > 1 ? ' · ' + a.q + ' × ' + euros(a.pu) : '')));
+    k.appendChild(el('div', 'ligne2', [a.date, a.fournisseur, a.categorie, a.q > 1 ? a.q + ' × ' + euros(a.pu) : '', a.paiement, a.piece ? 'pièce ' + a.piece : '']
+      .filter(Boolean).join(' · ')));
     const b = avecIco(el('button', 'lien danger', 'Supprimer'), 'poubelle');
     b.onclick = () => {
       if (abonnementBloque()) return afficherPaywall();
@@ -1588,13 +1598,16 @@ function afficherHistorique() {
 }
 
 /* ======================= LIVRE DES RECETTES ======================= */
-function lignesRecettes() {
-  const an = Number($('recAnnee').value), m = $('recMois').value;
-  // N° de pièce : ordre chronologique dans l'année
+/** Recettes d'une année, numérotées dans l'ordre chronologique (n° de pièce, repris sur les reçus). */
+function recettesAnnee(an) {
   const annee = D.journal.filter(r => anneeDe(r) === an).map(r => Object.assign(r, { nature: r.nature || 'Prestation' }))
     .concat(ventesAnnee(an).map(venteCommeLigne)).sort((a, b) => cleTri(a).localeCompare(cleTri(b)));
   annee.forEach((r, i) => { r._num = an + '-' + String(i + 1).padStart(4, '0'); });
-  return annee.filter(r => m === '' || moisDe(r) === Number(m));
+  return annee;
+}
+function lignesRecettes() {
+  const an = Number($('recAnnee').value), m = $('recMois').value;
+  return recettesAnnee(an).filter(r => m === '' || moisDe(r) === Number(m));
 }
 const periodeRecettes = () => ($('recMois').value === '' ? 'année ' : MOIS[Number($('recMois').value)].toLowerCase() + ' ') + $('recAnnee').value;
 function afficherRecettes() {
@@ -1660,6 +1673,131 @@ function exporterRecettes() {
   message('📄 Fichier téléchargé : il s\'ouvre avec Excel, Numbers ou Google Sheets.');
 }
 function imprimerRecettes() { window.print(); }
+
+/* ======================= IMPRESSION D'UN DOCUMENT SEUL ======================= */
+/** Imprime (ou enregistre en PDF) uniquement le contenu donné, sans le reste de l'application. */
+function imprimerSeul(contenu) {
+  const z = $('impression'); z.innerHTML = ''; z.appendChild(contenu);
+  document.body.classList.add('impression-seule');
+  const fin = () => { document.body.classList.remove('impression-seule'); z.innerHTML = ''; window.removeEventListener('afterprint', fin); };
+  window.addEventListener('afterprint', fin);
+  window.print();
+  setTimeout(() => { if (!document.body.classList.contains('impression-seule')) return; if (!window.matchMedia || !matchMedia('print').matches) fin(); }, 60000);
+}
+
+/* ======================= REÇU CLIENT ======================= */
+function boutonRecu(ouvrir) {
+  const b = avecIco(el('button', 'lien', 'Reçu'), 'recu');
+  b.onclick = ouvrir;
+  return b;
+}
+/** nature : 'p' (prestation du journal) ou 'v' (vente de produits). */
+function ouvrirRecu(nature, id) {
+  const trouver = () => {
+    const base = nature === 'v' ? ventes().find(v => v.id === id) : D.journal.find(r => r.id === id);
+    if (!base) return null;
+    const an = Number(String(base.iso).slice(0, 4));
+    return recettesAnnee(an).find(x => x.id === id && (nature === 'v') === (x.nature === 'Vente')) || null;
+  };
+  const r0 = nature === 'v' ? ventes().find(v => v.id === id) : D.journal.find(r => r.id === id);
+  if (!r0) return message('Saisie introuvable.');
+  if (D.journalPartiel && Number(String(r0.iso).slice(0, 4)) <= anneeDebutJournal()) return chargerJournalComplet(() => ouvrirRecu(nature, id));
+  const r = trouver();
+  if (!r) return message('Saisie introuvable.');
+  const doc = documentRecu(r);
+  const z = $('recuContenu'); z.innerHTML = ''; z.appendChild(doc);
+  const c = r.cle ? D.clientes.find(x => x.cle === r.cle) : null;
+  $('recuSms').href = lienSms(c && c.tel, texteRecu(r));
+  $('recuAide').classList.toggle('cache', !!(P().adresse && P().siret));
+  $('recuModale').classList.remove('cache');
+  document.body.style.overflow = 'hidden';
+}
+function fermerRecu() { $('recuModale').classList.add('cache'); document.body.style.overflow = ''; }
+function imprimerRecu() { imprimerSeul($('recuContenu').firstChild.cloneNode(true)); }
+const lignesTvaRecu = r => {
+  if (!aTva()) return ['TVA non applicable, art. 293 B du CGI'];
+  const ht = htDe(r);
+  return ['Total HT : ' + euros(ht), 'TVA ' + tauxTexte(tauxTva(r)) + ' : ' + euros(r.caApres - ht)];
+};
+function documentRecu(r) {
+  const d = el('div', 'recu');
+  const e = el('div', 'recu-entete');
+  e.appendChild(el('b', 'recu-salon', nomSalon()));
+  if (P().adresse) e.appendChild(el('div', '', P().adresse));
+  if (P().siret) e.appendChild(el('div', '', 'SIRET ' + P().siret.replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/, '$1 $2 $3 $4')));
+  d.appendChild(e);
+  const t = el('div', 'recu-titre');
+  t.appendChild(el('b', '', 'Reçu n° ' + r._num));
+  t.appendChild(el('span', '', 'Le ' + r.date + (r.heure ? ' à ' + r.heure : '')));
+  d.appendChild(t);
+  if (r.client && r.client !== 'Sans fiche client') d.appendChild(el('div', 'recu-client', M('Cliente', 'Client') + ' : ' + r.client));
+  const tb = el('table', 'recu-table'), corps = el('tbody');
+  const ligne = (a, b, cls) => { const tr = el('tr', cls || ''); tr.appendChild(el('td', '', a)); tr.appendChild(el('td', 'n', b)); corps.appendChild(tr); };
+  const reduc = typeof r.prix === 'number' && r.prix > r.caApres;
+  ligne(r.prestation || (r.nature === 'Vente' ? 'Produits' : 'Prestation'), euros(reduc ? r.prix : r.caApres));
+  if (reduc) ligne('Réduction' + (r.libelle ? ' (' + (r.fidelite ? 'fidélité' : r.libelle) + ')' : ''), '− ' + euros(r.prix - r.caApres));
+  ligne('Total payé' + (aTva() ? ' TTC' : ''), euros(r.caApres), 'recu-total');
+  tb.appendChild(corps); d.appendChild(tb);
+  if (r.paiement) d.appendChild(el('div', '', 'Réglé par : ' + r.paiement));
+  lignesTvaRecu(r).forEach(x => d.appendChild(el('div', 'recu-mention', x)));
+  d.appendChild(el('div', 'recu-merci', 'Merci de votre confiance !'));
+  return d;
+}
+function texteRecu(r) {
+  return ['Reçu n° ' + r._num + ' – ' + nomSalon(), P().siret ? 'SIRET ' + P().siret : '', 'Le ' + r.date + (r.heure ? ' à ' + r.heure : ''),
+    (r.prestation || 'Prestation') + ' : ' + euros(r.caApres) + (r.paiement ? ' (' + r.paiement + ')' : '')]
+    .concat(lignesTvaRecu(r)).concat(['Merci de votre confiance !']).filter(Boolean).join('\n');
+}
+
+/* ======================= REGISTRE DES ACHATS ======================= */
+const achatsDeAnnee = an => D.achats.filter(a => String(a.iso || '').slice(0, 4) === String(an))
+  .sort((x, y) => String(x.iso).localeCompare(String(y.iso)) || x.row - y.row);
+function remplirAnneesRegistre() {
+  const s = $('regAchatsAnnee'), avant = s.value;
+  const annees = Array.from(new Set(D.achats.map(a => Number(String(a.iso || '').slice(0, 4))).filter(Boolean).concat([D.annee]))).sort((a, b) => b - a);
+  s.innerHTML = ''; annees.forEach(a => s.appendChild(new Option(a, a)));
+  s.value = avant && annees.includes(Number(avant)) ? avant : String(D.annee);
+}
+function exporterRegistreAchats() {
+  const an = $('regAchatsAnnee').value, liste = achatsDeAnnee(an);
+  if (!liste.length) return message('Aucun achat en ' + an + '.');
+  const champ = v => { const t = String(v === null || v === undefined ? '' : v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const nombreFr = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
+  const csv = [['Date', 'Fournisseur', 'Désignation', 'Catégorie', 'Quantité', 'Prix unitaire TTC (€)', 'Montant TTC (€)', 'Mode de règlement', 'N° de pièce']]
+    .concat(liste.map(a => [a.date, a.fournisseur, a.libelle, a.categorie, a.q, nombreFr(a.pu), nombreFr(a.total), a.paiement, a.piece]))
+    .concat([['', '', 'TOTAL', '', '', '', nombreFr(liste.reduce((s, a) => s + a.total, 0))]])
+    .map(l => l.map(champ).join(';')).join('\r\n');
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'Registre des achats - ' + an + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  message('📄 Fichier téléchargé : il s\'ouvre avec Excel, Numbers ou Google Sheets.');
+}
+function imprimerRegistreAchats() {
+  const an = $('regAchatsAnnee').value, liste = achatsDeAnnee(an);
+  if (!liste.length) return message('Aucun achat en ' + an + '.');
+  const d = el('div');
+  const e = el('div', 'entete-impression');
+  e.appendChild(el('h1', '', 'Registre des achats – ' + an));
+  e.appendChild(el('p', '', [nomSalon(), P().siret ? 'SIRET ' + P().siret : ''].filter(Boolean).join(' · ')));
+  e.appendChild(el('p', '', 'Achats dans l\'ordre chronologique, montants TTC. Édité le ' + new Date().toLocaleDateString('fr-FR') + '.'));
+  d.appendChild(e);
+  const t = el('table', 'table-recettes'), th = el('thead'), h = el('tr');
+  ['Date', 'Fournisseur', 'Désignation', 'Montant TTC', 'Règlement', 'N° de pièce'].forEach((x, i) => h.appendChild(el('th', i === 3 ? 'n' : '', x)));
+  th.appendChild(h); t.appendChild(th);
+  const tb = el('tbody');
+  liste.forEach(a => {
+    const tr = el('tr');
+    [a.date, a.fournisseur, a.libelle + (a.q > 1 ? ' (' + a.q + ' × ' + euros(a.pu) + ')' : ''), euros(a.total), a.paiement, a.piece]
+      .forEach((x, i) => tr.appendChild(el('td', i === 3 ? 'n' : '', x || '')));
+    tb.appendChild(tr);
+  });
+  const tr = el('tr', 'total-ligne'), td = el('td', '', 'Total ' + an); td.colSpan = 3;
+  tr.appendChild(td); tr.appendChild(el('td', 'n', euros(liste.reduce((s, a) => s + a.total, 0)))); tr.appendChild(el('td')); tr.appendChild(el('td'));
+  tb.appendChild(tr); t.appendChild(tb); d.appendChild(t);
+  imprimerSeul(d);
+}
 
 /* ======================= STATISTIQUES CLIENTS ======================= */
 let periodeStats = 'annee';
@@ -2145,6 +2283,13 @@ function afficherReglagesEcran() {
   if (deux) champ(b5, 'regTvaVente', 'Taux de TVA des ventes de produits (%, facultatif)', p.tvaVente, { inputMode: 'decimal', placeholder: 'vide = même taux que les prestations' },
     'Souvent 20 %, mais 5,5 % pour les produits alimentaires (compléments, boissons…). Vérifie auprès des impôts ou de ton comptable.');
 
+  // Reçus clients
+  const b7 = bloc('Reçus clients');
+  b7.appendChild(el('div', 'ligne2', 'Imprimés sur les reçus que tu remets à tes ' + M('clientes', 'clients') + '.'));
+  champ(b7, 'regAdresse', 'Adresse professionnelle (facultatif)', p.adresse, { maxLength: 200, placeholder: 'ex. 12 rue des Lilas, 27500 Pont-Audemer', autocomplete: 'street-address' });
+  champ(b7, 'regSiret', 'SIRET (facultatif)', p.siret, { inputMode: 'numeric', maxLength: 17, placeholder: '14 chiffres' },
+    'Tu le trouves sur ton avis de situation INSEE ou sur autoentrepreneur.urssaf.fr.');
+
   // Code
   const b6 = bloc('Code d\'accès');
   b6.appendChild(el('div', 'ligne2', 'Laisse vide pour garder ton code actuel.'));
@@ -2198,12 +2343,14 @@ function sauverReglages() {
   if (pin && pin !== v('regPin2')) return message('👉 Les deux codes ne sont pas identiques.');
   if ($('regEmail') && v('regEmail') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('regEmail'))) return message('👉 Adresse e-mail invalide.');
   if (v('regAvis') && !/^https:\/\/\S+$/.test(v('regAvis'))) return message('👉 Le lien d\'avis doit commencer par https://');
+  if (v('regSiret') && !/^\d{14}$/.test(v('regSiret').replace(/\s/g, ''))) return message('👉 Le SIRET doit faire 14 chiffres.');
   const r = {
     nom: v('regNom'), metier: regEdition.metier, mot: regEdition.mot, modules: regEdition.modules, pin,
     email: $('regEmail') ? v('regEmail') : undefined,
     plus: { couleur: regEdition.couleur, logo: regEdition.logo, avis: v('regAvis'), relance: v('regRelance'), deplacement: v('regDeplacement'),
       objectif: v('regObjectif'), seuil: v('regSeuil'), urssaf: v('regUrssaf'), activite: regEdition.activite, tva: v('regTva'), tvaVente: $('regTvaVente') ? v('regTvaVente') : (P().tvaVente || ''),
-      seuilVente: $('regSeuilVente') ? v('regSeuilVente') : (P().seuilVente || ''), urssafVente: $('regUrssafVente') ? v('regUrssafVente') : (P().urssafVente || '') },
+      seuilVente: $('regSeuilVente') ? v('regSeuilVente') : (P().seuilVente || ''), urssafVente: $('regUrssafVente') ? v('regUrssafVente') : (P().urssafVente || ''),
+      adresse: v('regAdresse'), siret: v('regSiret').replace(/\s/g, '') },
   };
   const b = $('btnReglages'); b.disabled = true; b.textContent = 'Enregistrement…';
   api('reglages', { r })
@@ -2498,6 +2645,7 @@ function carteVente(v, avecNom) {
     const b = avecIco(el('button', 'lien danger', 'Supprimer'), 'poubelle');
     b.onclick = () => supprimerVente(v);
     k.appendChild(b);
+    k.appendChild(boutonRecu(() => ouvrirRecu('v', v.id)));
   }
   return k;
 }

@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
 <header class="appbar">
@@ -608,10 +608,28 @@
       </div>
       <label class="etiquette" for="achatDate">Date</label>
       <input type="date" id="achatDate">
+      <label class="etiquette" for="achatFournisseur">Fournisseur (facultatif)</label>
+      <input type="text" id="achatFournisseur" list="listeFournisseurs" maxlength="80" placeholder="ex. le nom du magasin ou du site" autocomplete="off">
+      <datalist id="listeFournisseurs"></datalist>
+      <div class="quand">
+        <div><label class="etiquette" for="achatPaiement">Payé par</label>
+          <select id="achatPaiement"></select></div>
+        <div><label class="etiquette" for="achatPiece">N° de facture</label>
+          <input type="text" id="achatPiece" maxlength="40" placeholder="facultatif"></div>
+      </div>
       <div id="achatTotal" class="encaisser-ligne"></div>
       <button class="gros" id="btnAchat" onclick="enregistrerAchat()">Enregistrer l'achat</button>
     </div>
-    <h2 class="titre-section">Achats de l'année</h2>
+    <div class="carte">
+      <div class="ligne1">Registre des achats</div>
+      <div class="ligne2">Obligatoire si tu revends des produits : tous tes achats dans l'ordre, avec fournisseur, règlement et n° de facture. Garde aussi les factures.</div>
+      <div class="trier" style="margin-top:10px"><label for="regAchatsAnnee">Année</label><select id="regAchatsAnnee"></select></div>
+      <div class="actions-export">
+        <button class="gros" onclick="exporterRegistreAchats()">Télécharger pour Excel</button>
+        <button class="gros secondaire" onclick="imprimerRegistreAchats()">Imprimer ou enregistrer en PDF</button>
+      </div>
+    </div>
+    <h2 class="titre-section">Derniers achats</h2>
     <div class="trier"><label for="achatFiltre">Voir</label>
       <select id="achatFiltre" onchange="afficherAchats()"></select></div>
     <p id="achatsResume" class="discret"></p>
@@ -620,6 +638,20 @@
 </main>
 
 <!-- ============ MODIFIER UNE SAISIE ============ -->
+<div id="recuModale" class="modale cache" onclick="if(event.target===this)fermerRecu()">
+  <div class="feuille" role="dialog" aria-label="Reçu">
+    <div class="feuille-poignee"></div>
+    <h2 class="titre-ecran" style="margin-top:4px;font-size:22px">Reçu</h2>
+    <div id="recuContenu"></div>
+    <p class="discret cache" id="recuAide">Ajoute ton adresse et ton SIRET dans Plus → Réglages → Reçus clients : ils apparaîtront sur le reçu.</p>
+    <div class="quand" style="margin-top:12px">
+      <button class="gros secondaire" onclick="imprimerRecu()">Imprimer ou PDF</button>
+      <a class="gros bouton-lien" id="recuSms" href="#">Envoyer par SMS</a>
+    </div>
+    <button class="lien" style="display:block;margin:12px auto 0" onclick="fermerRecu()">Fermer</button>
+  </div>
+</div>
+<div id="impression" aria-hidden="true"></div>
 <div id="modale" class="modale cache" onclick="if(event.target===this)fermerModale()">
   <div class="feuille" role="dialog" aria-label="Modifier la saisie">
     <div class="feuille-poignee"></div>
@@ -697,6 +729,6 @@
   </button>
 </nav>
 <div id="msg" class="msg" role="status"></div>
-<script src="app.js?v=57"></script>
+<script src="app.js?v=58"></script>
 </body>
 </html>

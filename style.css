@@ -766,3 +766,23 @@ body.theme-soryo .msg-annuler { color: #e9dfc8; }
   .msg { background: #2c2934; }
   .modale { background: rgba(0, 0, 0, .6); }
 }
+
+/* Reçu client */
+.recu { background: #fff; color: #111; border: 1px solid var(--trait); border-radius: 12px; padding: 16px; font-size: 14px; line-height: 1.45; }
+.recu-entete { border-bottom: 1px solid #ddd; padding-bottom: 8px; margin-bottom: 10px; color: #444; }
+.recu-salon { display: block; font-size: 17px; color: #111; }
+.recu-titre { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.recu-titre span { color: #555; }
+.recu-client { margin-bottom: 8px; }
+.recu-table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
+.recu-table td { padding: 6px 0; border-bottom: 1px solid #eee; }
+.recu-table td.n { text-align: right; white-space: nowrap; padding-left: 12px; }
+.recu-table .recu-total td { font-weight: 700; border-bottom: none; border-top: 2px solid #111; }
+.recu-mention { color: #555; font-size: 13px; }
+.recu-merci { margin-top: 10px; text-align: center; color: #555; }
+#impression { display: none; }
+@media print {
+  body.impression-seule > *:not(#impression) { display: none !important; }
+  body.impression-seule #impression { display: block; }
+  body.impression-seule .recu { border: none; padding: 0; max-width: 12cm; font-size: 11pt; }
+}
