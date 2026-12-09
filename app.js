@@ -700,7 +700,7 @@ function compteClient(c) {
 }
 const libelleNouvelle = () => !aServices() ? 'Nouvelle vente' : aVentes() ? 'Nouvel encaissement' : 'Nouvelle prestation';
 // « Client » et « Mixte » utilisent le masculin (forme neutre en français), « Cliente » le féminin
-const estClient = () => !!(D && D.reglages && (D.reglages.mot === 'Client' || D.reglages.mot === 'Mixte'));
+const estClient = () => true; // clientèle toujours « mixte » : on écrit « client » partout (choix retiré des réglages)
 const iconeClients = () => { const m = D && D.reglages && D.reglages.mot; return m === 'Cliente' ? '👩' : m === 'Client' ? '👨' : '👥'; };
 const M = (fem, masc) => estClient() ? masc : fem; // ex. M('cliente', 'client')
 const icone = () => (D && D.reglages && D.reglages.icone) || '✨';
@@ -2208,8 +2208,6 @@ function afficherReglagesEcran() {
   // Mon activité
   const b1 = bloc('Mon activité');
   champ(b1, 'regNom', 'Nom affiché en haut', g.nomSalon, { maxLength: 60 });
-  b1.appendChild(el('label', 'etiquette', 'Clientèle'));
-  puces(b1, [['Cliente', '👩 Surtout des femmes'], ['Client', '👨 Surtout des hommes'], ['Mixte', '👥 Mixte']], g.mot, v => { regEdition.mot = v; });
   regEdition.activite = activite();
   b1.appendChild(el('label', 'etiquette', 'Ce que tu fais'));
   puces(b1, [['services', '✂️ Prestations'], ['vente', '🛍️ Vente de produits'], ['mixte', '✨ Les deux']], regEdition.activite, v => { regEdition.activite = v; });
@@ -2345,7 +2343,7 @@ function sauverReglages() {
   if (v('regAvis') && !/^https:\/\/\S+$/.test(v('regAvis'))) return message('👉 Le lien d\'avis doit commencer par https://');
   if (v('regSiret') && !/^\d{14}$/.test(v('regSiret').replace(/\s/g, ''))) return message('👉 Le SIRET doit faire 14 chiffres.');
   const r = {
-    nom: v('regNom'), metier: regEdition.metier, mot: regEdition.mot, modules: regEdition.modules, pin,
+    nom: v('regNom'), metier: regEdition.metier, mot: 'Mixte', modules: regEdition.modules, pin,
     email: $('regEmail') ? v('regEmail') : undefined,
     plus: { couleur: regEdition.couleur, logo: regEdition.logo, avis: v('regAvis'), relance: v('regRelance'), deplacement: v('regDeplacement'),
       objectif: v('regObjectif'), seuil: v('regSeuil'), urssaf: v('regUrssaf'), activite: regEdition.activite, tva: v('regTva'), tvaVente: $('regTvaVente') ? v('regTvaVente') : (P().tvaVente || ''),
