@@ -55,15 +55,17 @@ button { font-family: inherit; }
 .appbar-texte { max-width: 680px; margin: 0 auto; }
 .appbar .titre {
   font-size: 23px; font-weight: 800; letter-spacing: -.5px; line-height: 1.15;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
 }
+.appbar .titre.titre-long { font-size: 20px; }
+.appbar .titre.titre-tres-long { font-size: 18px; }
 .appbar .sous { font-size: 13px; opacity: .8; margin-top: 3px; text-transform: capitalize; }
 .logo-entete {
   flex: 0 0 auto; width: 58px; height: 58px; border-radius: 18px; overflow: hidden; background: #fff;
   box-shadow: 0 4px 14px rgba(0, 0, 0, .22); display: flex; align-items: center; justify-content: center;
 }
 .logo-entete img { width: 100%; height: 100%; object-fit: cover; }
-.logo-entete.logo-emoji { background: rgba(255, 255, 255, .16); box-shadow: none; font-size: 30px; }
+.logo-entete.logo-emoji { background: rgba(255, 255, 255, .16); box-shadow: none; font-size: 22px; font-weight: 800; letter-spacing: -.5px; color: #fff; }
 
 main { max-width: 680px; margin: 0 auto; padding: 18px 16px 8px; }
 section { animation: entree .22s ease; }
@@ -484,7 +486,7 @@ a.menu-ligne { text-decoration: none; }
 .interrupteur input:checked + .interrupteur-glissiere::after { transform: translateX(20px); }
 .interrupteur input:focus-visible + .interrupteur-glissiere { box-shadow: 0 0 0 3px var(--teinte); }
 .logo-choix { display: flex; align-items: center; gap: 14px; }
-.logo-apercu { width: 64px; height: 64px; border-radius: 18px; background: var(--teinte); display: flex; align-items: center; justify-content: center; font-size: 30px; overflow: hidden; flex: 0 0 auto; }
+.logo-apercu { width: 64px; height: 64px; border-radius: 18px; background: var(--teinte); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; overflow: hidden; flex: 0 0 auto; }
 .logo-apercu img { width: 100%; height: 100%; object-fit: cover; }
 .logo-actions { display: flex; flex-wrap: wrap; gap: 0 18px; }
 #formReglages .carte > .ligne1 { font-size: 17px; margin-bottom: 2px; }
@@ -650,7 +652,7 @@ section.va-gauche { animation: depuis-gauche .28s cubic-bezier(.2, .8, .2, 1); }
 .appbar .sous { transition: opacity .2s ease, max-height .25s ease, margin .25s ease; max-height: 20px; overflow: hidden; }
 body.entete-compact .appbar { padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, .18); }
 body.entete-compact .logo-entete { width: 38px; height: 38px; border-radius: 12px; }
-body.entete-compact .logo-entete.logo-emoji { font-size: 20px; }
+body.entete-compact .logo-entete.logo-emoji { font-size: 15px; }
 body.entete-compact .appbar .titre { font-size: 18px; -webkit-line-clamp: 1; }
 body.entete-compact .appbar .sous { opacity: 0; max-height: 0; margin-top: 0; }
 body.entete-compact .appbar-bouton { height: 40px; padding: 0 13px 0 11px; }

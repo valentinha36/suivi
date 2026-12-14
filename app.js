@@ -264,14 +264,24 @@ function charger() {
   });
 }
 
+/** Initiales du salon (« Léa Nails (démo) » → « LN »), affichées quand il n'y a pas de logo. */
+function initialesSalon(nom) {
+  const petits = ['de', 'du', 'des', 'la', 'le', 'les', 'et', 'chez', 'by', 'l', 'd'];
+  const mots = String(nom || '').replace(/\([^)]*\)/g, ' ').split(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+/).filter(m => m && !petits.includes(m.toLowerCase()));
+  if (!mots.length) return 'sr';
+  return (mots.length > 1 ? mots[0].charAt(0) + mots[1].charAt(0) : mots[0].charAt(0)).toUpperCase();
+}
 function afficherEnTete() {
   if (!D || !D.reglages || !D.reglages.nomSalon) return;
   // Logo (ou icône du métier) en grand à gauche, nom de l'activité bien visible
   const l = $('logoEntete'); l.textContent = ''; l.classList.remove('cache');
-  const emoji = () => { l.textContent = icone(); l.classList.add('logo-emoji'); };
+  const emoji = () => { l.textContent = initialesSalon(D.reglages.nomSalon); l.classList.add('logo-emoji'); };
   if (P().logo) { l.classList.remove('logo-emoji'); const img = el('img'); img.src = P().logo; img.alt = ''; img.onerror = () => { img.remove(); emoji(); }; l.appendChild(img); }
   else emoji();
-  $('titre').textContent = D.reglages.nomSalon;
+  const t = $('titre'), n = D.reglages.nomSalon;
+  t.textContent = n;
+  t.classList.toggle('titre-long', n.length > 15 && n.length <= 21);
+  t.classList.toggle('titre-tres-long', n.length > 21);
   document.title = D.reglages.nomSalon;
 }
 function enTeteDepuisCache() {
@@ -2225,7 +2235,7 @@ function afficherReglagesEcran() {
   const majApercu = () => {
     apercu.innerHTML = '';
     if (regEdition.logo) { const im = el('img'); im.src = regEdition.logo; im.alt = 'Logo'; apercu.appendChild(im); }
-    else apercu.textContent = icone();
+    else apercu.textContent = initialesSalon(D.reglages && D.reglages.nomSalon);
     bSup.classList.toggle('cache', !regEdition.logo);
   };
   const fichier = el('input'); fichier.type = 'file'; fichier.accept = 'image/*'; fichier.className = 'cache';
