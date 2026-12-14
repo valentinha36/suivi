@@ -271,6 +271,17 @@ function initialesSalon(nom) {
   if (!mots.length) return 'sr';
   return (mots.length > 1 ? mots[0].charAt(0) + mots[1].charAt(0) : mots[0].charAt(0)).toUpperCase();
 }
+/** Réduit la taille du nom du salon jusqu'à ce qu'il tienne sur une ligne (au plus petit, « … »). */
+function ajusterTitre() {
+  const t = $('titre'); if (!t || !t.clientWidth) return;
+  const tr = t.style.transition; t.style.transition = 'none';
+  let taille = 23;
+  t.style.setProperty('--titre-taille', taille + 'px');
+  while (taille > 15 && t.scrollWidth > t.clientWidth + 1) { taille--; t.style.setProperty('--titre-taille', taille + 'px'); }
+  t.style.transition = tr;
+}
+window.addEventListener('resize', () => { if (D && D.reglages) ajusterTitre(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ajusterTitre());
 function afficherEnTete() {
   if (!D || !D.reglages || !D.reglages.nomSalon) return;
   // Logo (ou icône du métier) en grand à gauche, nom de l'activité bien visible
@@ -280,8 +291,7 @@ function afficherEnTete() {
   else emoji();
   const t = $('titre'), n = D.reglages.nomSalon;
   t.textContent = n;
-  t.classList.toggle('titre-long', n.length > 15 && n.length <= 21);
-  t.classList.toggle('titre-tres-long', n.length > 21);
+  ajusterTitre();
   document.title = D.reglages.nomSalon;
 }
 function enTeteDepuisCache() {
