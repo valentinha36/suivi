@@ -63,7 +63,10 @@ button { font-family: inherit; }
   box-shadow: 0 4px 14px rgba(0, 0, 0, .22); display: flex; align-items: center; justify-content: center;
 }
 .logo-entete img { width: 100%; height: 100%; object-fit: cover; }
-.logo-entete.logo-emoji { background: rgba(255, 255, 255, .16); box-shadow: none; font-size: 22px; font-weight: 800; letter-spacing: -.5px; color: #fff; }
+.logo-entete.logo-emoji {
+  background: transparent; box-shadow: none; border: 1px solid rgba(255, 255, 255, .55); border-radius: 50%; color: #fff;
+  font-family: "DM Serif Display", Georgia, "Times New Roman", serif; font-weight: 400; font-size: 24px; letter-spacing: .5px;
+}
 
 main { max-width: 680px; margin: 0 auto; padding: 18px 16px 8px; }
 section { animation: entree .22s ease; }
@@ -484,7 +487,7 @@ a.menu-ligne { text-decoration: none; }
 .interrupteur input:checked + .interrupteur-glissiere::after { transform: translateX(20px); }
 .interrupteur input:focus-visible + .interrupteur-glissiere { box-shadow: 0 0 0 3px var(--teinte); }
 .logo-choix { display: flex; align-items: center; gap: 14px; }
-.logo-apercu { width: 64px; height: 64px; border-radius: 18px; background: var(--teinte); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; overflow: hidden; flex: 0 0 auto; }
+.logo-apercu { width: 64px; height: 64px; border-radius: 18px; background: var(--teinte); display: flex; align-items: center; justify-content: center; font-size: 24px; font-family: "DM Serif Display", Georgia, serif; overflow: hidden; flex: 0 0 auto; }
 .logo-apercu img { width: 100%; height: 100%; object-fit: cover; }
 .logo-actions { display: flex; flex-wrap: wrap; gap: 0 18px; }
 #formReglages .carte > .ligne1 { font-size: 17px; margin-bottom: 2px; }
@@ -650,7 +653,7 @@ section.va-gauche { animation: depuis-gauche .28s cubic-bezier(.2, .8, .2, 1); }
 .appbar .sous { transition: opacity .2s ease, max-height .25s ease, margin .25s ease; max-height: 20px; overflow: hidden; }
 body.entete-compact .appbar { padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, .18); }
 body.entete-compact .logo-entete { width: 38px; height: 38px; border-radius: 12px; }
-body.entete-compact .logo-entete.logo-emoji { font-size: 15px; }
+body.entete-compact .logo-entete.logo-emoji { font-size: 16px; border-radius: 50%; }
 body.entete-compact .appbar .titre { font-size: min(var(--titre-taille, 23px), 18px); }
 body.entete-compact .appbar .sous { opacity: 0; max-height: 0; margin-top: 0; }
 body.entete-compact .appbar-bouton { height: 40px; padding: 0 13px 0 11px; }
