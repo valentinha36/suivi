@@ -916,7 +916,9 @@ function majContact() {
   if (c) $('ficheRelance').href = lienSms(tel, texteRelance(c.nom));
   $('ficheAvis').classList.toggle('cache', !P().avis);
   // Carte de fidélité de la personne (lien personnel, sans code)
-  const lien = c && c.jeton && SALON ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'carte.html?s=' + ((D && D.carteId) || SALON) + '&c=' + encodeURIComponent(c.cle) + '&j=' + c.jeton : '';
+  const base = location.origin + location.pathname.replace(/[^/]*$/, '') + 'carte.html?';
+  const lien = !(c && c.jeton && SALON) ? '' : (D && D.carteCourt) ? base + 'k=' + D.carteCourt + c.jeton.slice(0, 10)
+    : base + 's=' + ((D && D.carteId) || SALON) + '&c=' + encodeURIComponent(c.cle) + '&j=' + c.jeton;
   $('ficheCarte').classList.toggle('cache', !lien || GENERIQUES.includes(ficheCle));
   $('ficheCarteVoir').classList.toggle('cache', !lien || GENERIQUES.includes(ficheCle));
   if (lien) {
