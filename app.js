@@ -920,7 +920,7 @@ function majContact() {
   $('ficheCarte').classList.toggle('cache', !lien || GENERIQUES.includes(ficheCle));
   $('ficheCarteVoir').classList.toggle('cache', !lien || GENERIQUES.includes(ficheCle));
   if (lien) {
-    $('ficheCarte').href = lienSms(tel, 'Bonjour ' + prenom(c.nom) + ', voici votre carte de fidélité ' + nomSalon() + ' : ' + lien + ' (elle se met à jour à chaque passage).');
+    $('ficheCarte').href = lienSms(tel, 'Bonjour ' + prenom(c.nom) + ', voici votre carte de fidélité ' + nomSalon() + ', mise à jour à chaque passage :\n' + lien);
     $('ficheCarteVoir').href = lien;
   }
   if (c) $('ficheAvis').href = lienSms(tel, texteAvis(c.nom));
