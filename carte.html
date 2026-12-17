@@ -118,8 +118,8 @@ function initiales(nom) {
 function erreur(t) { $('attente').classList.add('cache'); $('erreur').classList.remove('cache'); $('erreur').textContent = t; }
 
 var q = new URLSearchParams(location.search);
-var salon = q.get('s') || '', cle = q.get('c') || '', jeton = q.get('j') || '';
-var memo = 'carte_' + salon + '_' + cle;
+var salon = q.get('s') || '', cle = q.get('c') || '', jeton = q.get('j') || '', court = q.get('k') || '';
+var memo = court ? 'carte_' + court : 'carte_' + salon + '_' + cle;
 
 function afficher(d) {
   var t = THEMES[d.couleur], st = document.documentElement.style;
@@ -157,10 +157,11 @@ function afficher(d) {
   $('attente').classList.add('cache'); $('contenu').classList.remove('cache');
 }
 
-if (!/^[\w-]{25,80}$/.test(salon) || !cle || !jeton) erreur('Ce lien est incomplet. Demande un nouveau lien à ton salon.');
+var demande = court ? { action: 'carte', k: court } : { action: 'carte', salon: salon, c: cle, j: jeton };
+if (court ? !/^[a-z2-9]{6}[\w-]{10}$/.test(court) : (!/^[\w-]{25,80}$/.test(salon) || !cle || !jeton)) erreur('Ce lien est incomplet. Demande un nouveau lien à ton salon.');
 else {
   try { var c = JSON.parse(localStorage.getItem(memo) || 'null'); if (c) afficher(c); } catch (e) { /* rien */ }
-  fetch(SERVEUR, { method: 'POST', credentials: 'omit', body: JSON.stringify({ action: 'carte', salon: salon, c: cle, j: jeton }) })
+  fetch(SERVEUR, { method: 'POST', credentials: 'omit', body: JSON.stringify(demande) })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       if (!j.ok) throw new Error(j.erreur);
