@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3b2a4f">
+<meta name="theme-color" content="#0e0f13">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -19,10 +19,10 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <style>
   :root {
-    --a1: #2d2140; --a2: #6b2f5e; --a3: #d6457a; --accent: #d6457a;
+    --a1: #0e0f13; --a2: #1d2027; --a3: #2b2f3a; --accent: #2b2f3a;
     --texte: #17151c; --gris: #6e6a77; --fond: #f5f4f7; --carte: #fff; --trait: #e9e7ee; --vert: #138a5b; --vert-clair: #e6f5ee;
   }
   @media (prefers-color-scheme: dark) {
@@ -43,6 +43,7 @@
   .carte::after { content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255, 255, 255, .08); }
   .haut { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
   .logo { width: 44px; height: 44px; border-radius: 13px; background: rgba(255, 255, 255, .18); display: flex; align-items: center; justify-content: center; font-size: 22px; overflow: hidden; flex: 0 0 auto; }
+  .logo.mono { background: transparent; border: 1px solid rgba(255, 255, 255, .55); border-radius: 50%; font-family: "DM Serif Display", Georgia, "Times New Roman", serif; font-size: 19px; letter-spacing: .5px; }
   .logo img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
   .salon { font-size: 18px; font-weight: 800; letter-spacing: -.3px; line-height: 1.2; }
   .type { font-size: 12px; font-weight: 600; opacity: .8; text-transform: uppercase; letter-spacing: .8px; margin-top: 2px; }
@@ -53,8 +54,9 @@
     font-size: 15px; font-weight: 800; max-width: 46px;
   }
   .tampon.plein { background: #fff; border-color: #fff; color: var(--accent); }
-  .tampon.cadeau { border-style: dashed; border-color: #aef0cf; font-size: 18px; }
-  .tampon.cadeau.pret { background: #aef0cf; border-style: solid; animation: pulse 1.6s ease-in-out infinite; }
+  .tampon.cadeau { border-style: dashed; border-color: #aef0cf; color: #aef0cf; }
+  .tampon svg { width: 52%; height: 52%; }
+  .tampon.cadeau.pret { background: #aef0cf; border-style: solid; color: #0f3b2a; animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { transform: scale(1.1); } }
   .message { margin-top: 18px; padding: 16px; border-radius: 18px; background: var(--carte); border: 1px solid var(--trait); font-size: 16px; line-height: 1.45; text-align: center; }
   .message b { font-size: 19px; display: block; margin-bottom: 4px; }
@@ -64,9 +66,12 @@
   .info b { display: block; font-size: 22px; color: var(--texte); margin-top: 4px; letter-spacing: -.4px; text-transform: none; }
   .bas { text-align: center; color: var(--gris); font-size: 13px; margin-top: 18px; line-height: 1.5; }
   .attente { text-align: center; color: var(--gris); padding: 80px 0; font-weight: 600; }
-  .attente::before { content: ""; display: block; width: 32px; height: 32px; margin: 0 auto 14px; border-radius: 50%; border: 3px solid var(--trait); border-top-color: var(--accent); animation: tourne .8s linear infinite; }
+  .attente::before { content: ""; display: block; width: 32px; height: 32px; margin: 0 auto 14px; border-radius: 50%; border: 3px solid var(--trait); border-top-color: var(--gris); animation: tourne .8s linear infinite; }
   @keyframes tourne { to { transform: rotate(360deg); } }
   .erreur { text-align: center; padding: 60px 10px; color: var(--gris); font-size: 16px; line-height: 1.5; }
+  .signature { text-align: center; margin-top: 6px; font-size: 12px; }
+  .signature a { color: var(--gris); text-decoration: none; }
+  .signature a span { font-family: "DM Serif Display", Georgia, serif; font-size: 14px; color: var(--texte); }
   .cache { display: none !important; }
 </style>
 </head>
@@ -89,6 +94,7 @@
       <div class="info">Dernière visite<b id="derniere">–</b></div>
     </div>
     <p class="bas">Ta carte se met à jour toute seule à chaque passage.<br>Garde ce lien ou ajoute-le à ton écran d'accueil.</p>
+    <p class="signature"><a href="inscription.html">Carte de fidélité créée avec <span>SoRyo</span></a></p>
   </div>
 </main>
 <script>
@@ -101,6 +107,14 @@ var THEMES = {
   'Terracotta': ['#5a2f22', '#9a4a30', '#c8643b'], 'Lavande': ['#3a2f5e', '#6a5aa8', '#8a74c9'],
 };
 function $(id) { return document.getElementById(id); }
+var NBSP = '\u00a0';
+var CADEAU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10.5 4.5 7 4.5 7 6.5S10 8 12 8zM12 8c1.5-3.5 5-3.5 5-1.5S14 8 12 8z"/></svg>';
+function initiales(nom) {
+  var petits = ['de', 'du', 'des', 'la', 'le', 'les', 'et', 'chez', 'by', 'l', 'd'];
+  var mots = String(nom || '').replace(/\([^)]*\)/g, ' ').split(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+/).filter(function (m) { return m && petits.indexOf(m.toLowerCase()) < 0; });
+  if (!mots.length) return 'sr';
+  return (mots.length > 1 ? mots[0].charAt(0) + mots[1].charAt(0) : mots[0].charAt(0)).toUpperCase();
+}
 function erreur(t) { $('attente').classList.add('cache'); $('erreur').classList.remove('cache'); $('erreur').textContent = t; }
 
 var q = new URLSearchParams(location.search);
@@ -113,26 +127,27 @@ function afficher(d) {
   var m = document.querySelector('meta[name=theme-color]'); if (m && t) m.content = t[0];
   document.title = 'Carte de fidélité – ' + d.salon;
   $('salon').textContent = d.salon;
-  var lg = $('logo'); lg.textContent = '';
-  if (d.logo) { var img = document.createElement('img'); img.src = d.logo; img.alt = ''; img.onerror = function () { lg.textContent = d.icone; }; lg.appendChild(img); }
-  else lg.textContent = d.icone;
-  $('prenom').textContent = d.prenom ? 'Bonjour ' + d.prenom + ' !' : 'Bienvenue !';
+  var lg = $('logo'); lg.textContent = ''; lg.className = 'logo';
+  var mono = function () { lg.className = 'logo mono'; lg.textContent = initiales(d.salon); };
+  if (d.logo) { var img = document.createElement('img'); img.src = d.logo; img.alt = ''; img.onerror = mono; lg.appendChild(img); }
+  else mono();
+  $('prenom').textContent = d.prenom ? 'Bonjour ' + d.prenom + NBSP + '!' : 'Bienvenue' + NBSP + '!';
   $('passages').textContent = d.passages;
   $('derniere').textContent = d.derniere ? d.derniere.slice(0, 5) + '/' + d.derniere.slice(8) : '–';
-  var red = '−' + String(Math.round(d.reduction * 100) / 100).replace('.', ',') + ' %';
+  var red = '−' + String(Math.round(d.reduction * 100) / 100).replace('.', ',') + NBSP + '%';
   var n = d.depuis % d.tous, z = $('tampons'); z.textContent = '';
   z.style.setProperty('--n', Math.min(d.tous, 8));
   var pret = d.active && n === d.tous - 1;
   for (var i = 1; i <= d.tous; i++) {
     var b = document.createElement('div');
     b.className = 'tampon' + (i <= n ? ' plein' : '') + (i === d.tous ? ' cadeau' + (pret ? ' pret' : '') : '');
-    b.textContent = i === d.tous ? '🎁' : (i <= n ? '✓' : '');
+    if (i === d.tous) b.innerHTML = CADEAU; else b.textContent = i <= n ? '✓' : '';
     z.appendChild(b);
   }
   $('carte').setAttribute('aria-label', 'Carte de fidélité : ' + n + ' tampon' + (n > 1 ? 's' : '') + ' sur ' + d.tous);
   var msg = $('message');
   if (!d.active) { msg.className = 'message'; msg.textContent = 'Le programme de fidélité est en pause pour le moment. Tes passages restent enregistrés.'; }
-  else if (pret) { msg.className = 'message offre'; msg.innerHTML = ''; var bb = document.createElement('b'); bb.textContent = '🎁 ' + red + ' à ton prochain passage !'; msg.appendChild(bb); msg.appendChild(document.createTextNode('Sur la prestation la plus chère. À très vite !')); }
+  else if (pret) { msg.className = 'message offre'; msg.innerHTML = ''; var bb = document.createElement('b'); bb.textContent = red + ' à ton prochain passage' + NBSP + '!'; msg.appendChild(bb); msg.appendChild(document.createTextNode('Sur la prestation la plus chère. À très vite' + NBSP + '!')); }
   else {
     var reste = d.tous - n;
     msg.className = 'message'; msg.innerHTML = '';
