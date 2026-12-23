@@ -1,6 +1,6 @@
 /* Service worker : permet d'ouvrir l'application sans internet.
    Les pages viennent du réseau en priorité ; la copie gardée sert seulement hors connexion. */
-const CACHE = 'suivi-v69';
+const CACHE = 'suivi-v70';
 const FICHIERS = ['./', './index.html', './app.js?v=63', './style.css?v=34', './manifest.json', './icon-192.png', './icon.svg'];
 
 self.addEventListener('install', e => {
