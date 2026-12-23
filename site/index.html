@@ -226,7 +226,10 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
 .revoir div{display:flex;justify-content:space-between;padding:5px 0}.revoir small{color:#6e6a77}
 .etape-tel{position:absolute;left:0;right:0;bottom:-34px;display:flex;justify-content:center;gap:6px}
 .etape-tel i{width:7px;height:7px;border-radius:4px;background:color-mix(in srgb,var(--encre) 22%,transparent);transition:width .3s,background .3s}.etape-tel i.on{width:20px;background:var(--encre)}
-.legende-tel{text-align:center;margin-top:46px;font-weight:600;min-height:1.5em;transition:opacity .3s}
+.legende-tel{display:flex;gap:12px;align-items:center;max-width:340px;margin:0 auto 18px;background:var(--blanc);border:1px solid var(--trait);border-radius:16px;padding:10px 14px;min-height:68px;font-size:15px;line-height:1.35}
+.legende-tel .num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--encre);color:var(--creme);display:grid;place-items:center;font-weight:800;font-size:13px}
+.legende-tel #leg-txt{transition:opacity .3s}.legende-tel #leg-txt.change{opacity:0}
+.scene{margin-bottom:40px}
 
 /* v2 : grande fiche cliente */
 .grande-fiche{background:var(--blanc);border:1px solid var(--trait);border-radius:24px;padding:24px;max-width:440px;margin:0 auto;width:100%;box-shadow:0 20px 50px -30px rgba(0,0,0,.35)}
@@ -325,6 +328,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
    <div class="garanties"><span>Sans carte bancaire</span><span>Sans engagement</span><span>Sur ton téléphone, rien à installer</span></div>
   </div>
   <div>
+  <p class="legende-tel" id="legende"><span class="num" id="leg-num">1/6</span><span id="leg-txt">14 h 30 : Marine arrive au salon. Tu touches son rendez-vous dans l'agenda.</span></p>
   <div class="scene" aria-label="Démonstration animée d'une journée avec SoRyo : agenda, fiche cliente, saisie d'une prestation, mise à jour automatique, message de remerciement et bilan du mois">
    <div class="tel">
     <div class="ecran" id="ecran">
@@ -386,7 +390,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
     <div class="etape-tel" id="points" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
    </div>
   </div>
-  <p class="legende-tel" id="legende" aria-live="off">14 h 30 : Marine arrive.</p>
   </div>
  </div>
 </section>
@@ -638,12 +641,13 @@ document.querySelectorAll('.revele').forEach(el => obsRevele.observe(el));
 /* Le téléphone : une journée en 6 scènes */
 const VUES = ['v-agenda', 'v-fiche', 'v-saisie', 'v-maj', 'v-msg', 'v-bilan'].map($);
 const SOUS = ['Mardi 12 janvier', 'Fiche cliente', 'Nouvelle prestation', 'Mardi 12 janvier', 'Message', 'Bilan'];
-const LEGENDES = ['14 h 30 : Marine arrive.', 'Tu retrouves ses habitudes.', 'Tu saisis la prestation en 10 secondes.', 'Un geste, et tout se met à jour.', 'Le message de remerciement est prêt.', 'Fin du mois : tout est déjà compté.'];
+const LEGENDES = ['14 h 30 : Marine arrive au salon. Tu touches son rendez-vous dans l\'agenda.', 'Sa fiche s\'ouvre : forme, teinte, allergie, dernières visites. Tu sais tout avant qu\'elle s\'assoie.', 'À la fin, tu choisis la prestation et le paiement, puis Enregistrer. 10 secondes.', 'Ce seul geste remplit ton livre des recettes, sa carte de fidélité et ton chiffre du mois.', 'Le message de remerciement est déjà écrit. Tu appuies sur Envoyer, il part par SMS.', 'En fin de mois, ton chiffre, le montant à déclarer et les clientes à revoir sont prêts.'];
 const points = [...$('points').children];
 const scene = i => {
   VUES.forEach((v, j) => v.classList.toggle('cachee', j !== i));
   points.forEach((p, j) => p.classList.toggle('on', j === i));
-  $('sous-titre').textContent = SOUS[i]; $('legende').textContent = LEGENDES[i];
+  $('sous-titre').textContent = SOUS[i]; $('leg-num').textContent = (i + 1) + '/6';
+  const t = $('leg-txt'); if (t.textContent !== LEGENDES[i]) { t.classList.add('change'); setTimeout(() => { t.textContent = LEGENDES[i]; t.classList.remove('change'); }, 250); }
 };
 const doigt = $('doigt'), ecran = $('ecran');
 const attendre = ms => new Promise(r => setTimeout(r, ms));
@@ -653,9 +657,16 @@ const toucher = async el => {
   await attendre(650); el.classList.add('appui'); await attendre(180); el.classList.remove('appui');
 };
 const lacher = () => { doigt.style.opacity = 0; };
-let visible = true;
-new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(ecran);
-const pret = async () => { while (!visible || document.hidden) await attendre(400); };
+/* Démarre seulement quand le téléphone est presque entièrement à l'écran ;
+   se met en pause s'il sort à moitié, reprend du début s'il est sorti complètement. */
+let visible = false, gen = 0, sorti = true;
+new IntersectionObserver(es => {
+  const r = es[0].intersectionRatio;
+  if (r >= .85) { if (sorti) { gen++; sorti = false; } visible = true; }
+  else if (r < .5) visible = false;
+  if (r === 0) sorti = true;
+}, { threshold: [0, .5, .85] }).observe(ecran);
+const pret = async () => { while (!visible || document.hidden) await attendre(300); };
 const raz = () => {
   ['c1','c2','c3','c4','p-carte'].forEach(c => $(c).classList.remove('on'));
   ['t1','t2','t3'].forEach(t => $(t).classList.remove('vu'));
@@ -664,19 +675,25 @@ const raz = () => {
 };
 async function journee() {
   for (;;) {
-    await pret(); raz(); scene(0); await attendre(1500);
-    await toucher($('rdv-marine')); lacher(); scene(1); await attendre(2300);
-    await pret(); await toucher($('b-presta')); lacher(); scene(2); await attendre(700);
-    await toucher($('c2')); $('c2').classList.add('on'); await attendre(250);
-    await toucher($('p-carte')); $('p-carte').classList.add('on'); await attendre(250);
-    await toucher($('enreg')); lacher(); $('toast').classList.add('vu'); await attendre(900);
-    $('toast').classList.remove('vu'); scene(3); await attendre(400);
-    $('t1').classList.add('vu'); await attendre(550);
-    $('t2').classList.add('vu'); await attendre(350); $('mt').children[3].classList.add('ok'); await attendre(400);
-    $('t3').classList.add('vu'); await attendre(300); $('ca-maj').textContent = '1 840 €'; await attendre(1800);
-    await pret(); scene(4); await attendre(1500);
-    await toucher($('b-envoi')); lacher(); $('bulle').classList.add('envoyee'); $('statut').classList.add('vu'); await attendre(1700);
-    await pret(); scene(5); await attendre(3400);
+    raz(); scene(0); doigt.style.opacity = 0;
+    await pret();
+    const g = gen;
+    const w = async ms => { for (let t = 0; t < ms; t += 100) { await attendre(100); if (!visible || document.hidden) await pret(); if (g !== gen) throw 0; } };
+    try {
+      await w(2600);
+      await toucher($('rdv-marine')); lacher(); scene(1); await w(4200);
+      await toucher($('b-presta')); lacher(); scene(2); await w(2400);
+      await toucher($('c2')); $('c2').classList.add('on'); await w(700);
+      await toucher($('p-carte')); $('p-carte').classList.add('on'); await w(700);
+      await toucher($('enreg')); lacher(); $('toast').classList.add('vu'); await w(1300);
+      $('toast').classList.remove('vu'); scene(3); await w(1200);
+      $('t1').classList.add('vu'); await w(1000);
+      $('t2').classList.add('vu'); await w(600); $('mt').children[3].classList.add('ok'); await w(900);
+      $('t3').classList.add('vu'); await w(500); $('ca-maj').textContent = '1 840 €'; await w(3000);
+      scene(4); await w(3000);
+      await toucher($('b-envoi')); lacher(); $('bulle').classList.add('envoyee'); $('statut').classList.add('vu'); await w(2800);
+      scene(5); await w(5000);
+    } catch (e) { /* repart du début */ }
   }
 }
 if (calme) { scene(3); ['t1','t2','t3'].forEach(t => $(t).classList.add('vu')); } else journee();
