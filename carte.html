@@ -158,7 +158,7 @@ function afficher(d) {
 }
 
 var demande = court ? { action: 'carte', k: court } : { action: 'carte', salon: salon, c: cle, j: jeton };
-if (court ? !/^[a-z2-9]{6}[\w-]{10}$/.test(court) : (!/^[\w-]{25,80}$/.test(salon) || !cle || !jeton)) erreur('Ce lien est incomplet. Demande un nouveau lien à ton salon.');
+if (court ? !/^[a-z2-9]{6}([\w-]{6}|[\w-]{10})$/.test(court) : (!/^[\w-]{25,80}$/.test(salon) || !cle || !jeton)) erreur('Ce lien est incomplet. Demande un nouveau lien à ton salon.');
 else {
   try { var c = JSON.parse(localStorage.getItem(memo) || 'null'); if (c) afficher(c); } catch (e) { /* rien */ }
   fetch(SERVEUR, { method: 'POST', credentials: 'omit', body: JSON.stringify(demande) })

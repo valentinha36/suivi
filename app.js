@@ -917,7 +917,7 @@ function majContact() {
   $('ficheAvis').classList.toggle('cache', !P().avis);
   // Carte de fidélité de la personne (lien personnel, sans code)
   const base = location.origin + location.pathname.replace(/[^/]*$/, '') + 'carte.html?';
-  const lien = !(c && c.jeton && SALON) ? '' : (D && D.carteCourt) ? 'https://carte.madehv.com/' + D.carteCourt + c.jeton.slice(0, 10)
+  const lien = !(c && c.jeton && SALON) ? '' : (D && D.carteCourt) ? 'https://carte.madehv.com/' + D.carteCourt + c.jeton.slice(0, 6)
     : base + 's=' + ((D && D.carteId) || SALON) + '&c=' + encodeURIComponent(c.cle) + '&j=' + c.jeton;
   $('ficheCarte').classList.toggle('cache', !lien || GENERIQUES.includes(ficheCle));
   $('ficheCarteVoir').classList.toggle('cache', !lien || GENERIQUES.includes(ficheCle));
