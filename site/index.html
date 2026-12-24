@@ -226,6 +226,15 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
 .revoir div{display:flex;justify-content:space-between;padding:5px 0}.revoir small{color:#6e6a77}
 .etape-tel{position:absolute;left:0;right:0;bottom:-34px;display:flex;justify-content:center;gap:6px}
 .etape-tel i{width:7px;height:7px;border-radius:4px;background:color-mix(in srgb,var(--encre) 22%,transparent);transition:width .3s,background .3s}.etape-tel i.on{width:20px;background:var(--encre)}
+.splash{position:absolute;inset:0;z-index:7;background:#faf7f0;display:grid;place-items:center;clip-path:circle(150% at 50% 48%);transition:clip-path .8s cubic-bezier(.6,0,.3,1)}
+.splash.parti{clip-path:circle(0% at 50% 48%)}
+.splash svg{width:130px;height:130px}
+.splash .trace{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s ease-in-out}
+.splash .t2{transition-delay:.45s}
+.splash circle{opacity:0;transform:scale(.3);transform-origin:370px 330px;transition:opacity .3s 1.25s,transform .35s 1.25s cubic-bezier(.3,1.6,.5,1)}
+.splash.dessine .trace{stroke-dashoffset:0}.splash.dessine circle{opacity:1;transform:none}
+.splash.raz,.splash.raz *{transition:none!important}
+.encoche{z-index:8!important}
 .legende-tel{display:flex;gap:12px;align-items:center;max-width:340px;margin:0 auto 18px;background:var(--blanc);border:1px solid var(--trait);border-radius:16px;padding:10px 14px;min-height:68px;font-size:15px;line-height:1.35}
 .legende-tel .num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--encre);color:var(--creme);display:grid;place-items:center;font-weight:800;font-size:13px}
 .legende-tel #leg-txt{transition:opacity .3s}.legende-tel #leg-txt.change{opacity:0}
@@ -333,6 +342,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
    <div class="tel">
     <div class="ecran" id="ecran">
      <div class="encoche"></div>
+     <div class="splash" id="splash" aria-hidden="true"><svg viewBox="0 0 512 512"><g transform="translate(-6 -12)"><path class="trace" pathLength="1" d="M228 220c-8-16-24-24-44-24-26 0-44 14-44 34 0 46 92 26 92 74 0 22-20 38-50 38-22 0-40-10-48-26" fill="none" stroke="#14161c" stroke-width="36" stroke-linecap="round"/><path class="trace t2" pathLength="1" d="M232 342V232c0-24 22-38 54-38 22 0 38 8 46 22" fill="none" stroke="#14161c" stroke-width="36" stroke-linecap="round"/><circle cx="370" cy="330" r="22" fill="#14161c"/></g></svg></div>
      <div class="app-entete"><b><span class="mono">LN</span>Léa Nails</b><small id="sous-titre">Mardi 12 janvier</small></div>
 
      <div class="vue" id="v-agenda">
@@ -673,14 +683,17 @@ const raz = () => {
   [...$('mt').children].forEach((x, i) => x.classList.toggle('ok', i < 3)); $('ca-maj').textContent = '1 795 €';
   $('bulle').classList.remove('envoyee'); $('statut').classList.remove('vu'); $('toast').classList.remove('vu');
 };
+const splash = $('splash');
 async function journee() {
   for (;;) {
     raz(); scene(0); doigt.style.opacity = 0;
+    splash.classList.add('raz'); splash.classList.remove('dessine', 'parti'); void splash.offsetWidth; splash.classList.remove('raz');
     await pret();
     const g = gen;
     const w = async ms => { for (let t = 0; t < ms; t += 100) { await attendre(100); if (!visible || document.hidden) await pret(); if (g !== gen) throw 0; } };
     try {
-      await w(2600);
+      splash.classList.add('dessine'); await w(1700);
+      splash.classList.add('parti'); await w(1300);
       await toucher($('rdv-marine')); lacher(); scene(1); await w(4200);
       await toucher($('b-presta')); lacher(); scene(2); await w(2400);
       await toucher($('c2')); $('c2').classList.add('on'); await w(700);
@@ -696,7 +709,7 @@ async function journee() {
     } catch (e) { /* repart du début */ }
   }
 }
-if (calme) { scene(3); ['t1','t2','t3'].forEach(t => $(t).classList.add('vu')); } else journee();
+if (calme) { splash.classList.add('parti'); scene(3); ['t1','t2','t3'].forEach(t => $(t).classList.add('vu')); } else journee();
 
 /* Messages qui arrivent un par un */
 new IntersectionObserver((es, o) => {
