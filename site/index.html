@@ -202,6 +202,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
 .fiche-tete i{width:40px;height:40px;border-radius:50%;background:var(--a4);color:var(--a1);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:16px;transition:background .5s,color .5s}
 .fiche-tete b{font-size:15px;display:block}.fiche-tete small{color:#6e6a77}
 .note{background:#fff8e6;border-radius:12px;padding:10px;margin-bottom:8px;line-height:1.45}
+.note{transition:box-shadow .4s,transform .4s}.note.eclaire{box-shadow:0 0 0 2px #e0b44c;transform:scale(1.03)}
 .note b{display:block;font-size:10px;letter-spacing:.4px;color:#8a5a00;margin-bottom:2px}
 .histo{background:#fff;border-radius:12px;padding:4px 10px}
 .histo div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0eef3}.histo div:last-child{border:0}
@@ -695,7 +696,7 @@ async function journee() {
     try {
       splash.classList.add('dessine'); await w(1400);
       splash.classList.add('parti'); await w(1100);
-      await toucher($('rdv-marine')); lacher(); scene(1); await w(3600);
+      await toucher($('rdv-marine')); lacher(); scene(1); await w(700); $('v-fiche').querySelector('.note').classList.add('eclaire'); await w(1500); $('v-fiche').querySelector('.note').classList.remove('eclaire');
       await toucher($('b-presta')); lacher(); scene(2); await w(2000);
       await toucher($('c2')); $('c2').classList.add('on'); await w(600);
       await toucher($('p-carte')); $('p-carte').classList.add('on'); await w(600);
