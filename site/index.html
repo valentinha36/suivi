@@ -224,8 +224,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
 .kpi .large{grid-column:1/-1;background:var(--a4);transition:background .5s}
 .revoir{background:#fff;border-radius:12px;padding:8px 10px}
 .revoir div{display:flex;justify-content:space-between;padding:5px 0}.revoir small{color:#6e6a77}
-.etape-tel{position:absolute;left:0;right:0;bottom:-34px;display:flex;justify-content:center;gap:6px}
-.etape-tel i{width:7px;height:7px;border-radius:4px;background:color-mix(in srgb,var(--encre) 22%,transparent);transition:width .3s,background .3s}.etape-tel i.on{width:20px;background:var(--encre)}
 .splash{position:absolute;inset:0;z-index:7;background:#faf7f0;display:grid;place-items:center;clip-path:circle(150% at 50% 48%);transition:clip-path .8s cubic-bezier(.6,0,.3,1)}
 .splash.parti{clip-path:circle(0% at 50% 48%)}
 .splash svg{width:130px;height:130px}
@@ -235,6 +233,11 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
 .splash.dessine .trace{stroke-dashoffset:0}.splash.dessine circle{opacity:1;transform:none}
 .splash.raz,.splash.raz *{transition:none!important}
 .encoche{z-index:8!important}
+.demo-badge{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--gris);margin-bottom:2px}
+.demo-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--vert);animation:pouls 1.6s infinite}
+@keyframes pouls{50%{opacity:.25}}
+.tel{pointer-events:none;user-select:none}
+@media(max-width:860px){.col-demo{order:-1}.tel{zoom:.84}.legende-tel{margin-bottom:12px}.scene{margin-bottom:8px}}
 .legende-tel{display:flex;gap:12px;align-items:center;max-width:340px;margin:0 auto 18px;background:var(--blanc);border:1px solid var(--trait);border-radius:16px;padding:10px 14px;min-height:68px;font-size:15px;line-height:1.35}
 .legende-tel .num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--encre);color:var(--creme);display:grid;place-items:center;font-weight:800;font-size:13px}
 .legende-tel #leg-txt{transition:opacity .3s}.legende-tel #leg-txt.change{opacity:0}
@@ -336,8 +339,8 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
    </div>
    <div class="garanties"><span>Sans carte bancaire</span><span>Sans engagement</span><span>Sur ton téléphone, rien à installer</span></div>
   </div>
-  <div>
-  <p class="legende-tel" id="legende"><span class="num" id="leg-num">1/6</span><span id="leg-txt">14 h 30 : Marine arrive au salon. Tu touches son rendez-vous dans l'agenda.</span></p>
+  <div class="col-demo">
+  <p class="legende-tel" id="legende"><span class="num" id="leg-num">1/6</span><span><small class="demo-badge">Démo automatique</small><span id="leg-txt">14 h 30 : Marine arrive au salon. Tu touches son rendez-vous dans l'agenda.</span></span></p>
   <div class="scene" aria-label="Démonstration animée d'une journée avec SoRyo : agenda, fiche cliente, saisie d'une prestation, mise à jour automatique, message de remerciement et bilan du mois">
    <div class="tel">
     <div class="ecran" id="ecran">
@@ -397,7 +400,6 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
      <div class="app-nav"><span>Accueil</span><span>Agenda</span><div class="plus">+</div><span>Clients</span><span>Bilan</span></div>
      <div class="doigt" id="doigt"></div>
     </div>
-    <div class="etape-tel" id="points" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
    </div>
   </div>
   </div>
@@ -652,10 +654,8 @@ document.querySelectorAll('.revele').forEach(el => obsRevele.observe(el));
 const VUES = ['v-agenda', 'v-fiche', 'v-saisie', 'v-maj', 'v-msg', 'v-bilan'].map($);
 const SOUS = ['Mardi 12 janvier', 'Fiche cliente', 'Nouvelle prestation', 'Mardi 12 janvier', 'Message', 'Bilan'];
 const LEGENDES = ['14 h 30 : Marine arrive au salon. Tu touches son rendez-vous dans l\'agenda.', 'Sa fiche s\'ouvre : forme, teinte, allergie, dernières visites. Tu sais tout avant qu\'elle s\'assoie.', 'À la fin, tu choisis la prestation et le paiement, puis Enregistrer. 10 secondes.', 'Ce seul geste remplit ton livre des recettes, sa carte de fidélité et ton chiffre du mois.', 'Le message de remerciement est déjà écrit. Tu appuies sur Envoyer, il part par SMS.', 'En fin de mois, ton chiffre, le montant à déclarer et les clientes à revoir sont prêts.'];
-const points = [...$('points').children];
 const scene = i => {
   VUES.forEach((v, j) => v.classList.toggle('cachee', j !== i));
-  points.forEach((p, j) => p.classList.toggle('on', j === i));
   $('sous-titre').textContent = SOUS[i]; $('leg-num').textContent = (i + 1) + '/6';
   const t = $('leg-txt'); if (t.textContent !== LEGENDES[i]) { t.classList.add('change'); setTimeout(() => { t.textContent = LEGENDES[i]; t.classList.remove('change'); }, 250); }
 };
@@ -663,8 +663,9 @@ const doigt = $('doigt'), ecran = $('ecran');
 const attendre = ms => new Promise(r => setTimeout(r, ms));
 const toucher = async el => {
   const a = ecran.getBoundingClientRect(), b = el.getBoundingClientRect();
-  doigt.style.left = (b.left - a.left + b.width / 2 - 17) + 'px'; doigt.style.top = (b.top - a.top + b.height / 2 - 17) + 'px'; doigt.style.opacity = 1;
-  await attendre(650); el.classList.add('appui'); await attendre(180); el.classList.remove('appui');
+  const k = a.width / ecran.offsetWidth || 1;
+  doigt.style.left = ((b.left - a.left + b.width / 2) / k - 17) + 'px'; doigt.style.top = ((b.top - a.top + b.height / 2) / k - 17) + 'px'; doigt.style.opacity = 1;
+  await attendre(560); el.classList.add('appui'); await attendre(180); el.classList.remove('appui');
 };
 const lacher = () => { doigt.style.opacity = 0; };
 /* Démarre seulement quand le téléphone est presque entièrement à l'écran ;
@@ -692,20 +693,20 @@ async function journee() {
     const g = gen;
     const w = async ms => { for (let t = 0; t < ms; t += 100) { await attendre(100); if (!visible || document.hidden) await pret(); if (g !== gen) throw 0; } };
     try {
-      splash.classList.add('dessine'); await w(1700);
-      splash.classList.add('parti'); await w(1300);
-      await toucher($('rdv-marine')); lacher(); scene(1); await w(4200);
-      await toucher($('b-presta')); lacher(); scene(2); await w(2400);
-      await toucher($('c2')); $('c2').classList.add('on'); await w(700);
-      await toucher($('p-carte')); $('p-carte').classList.add('on'); await w(700);
-      await toucher($('enreg')); lacher(); $('toast').classList.add('vu'); await w(1300);
-      $('toast').classList.remove('vu'); scene(3); await w(1200);
-      $('t1').classList.add('vu'); await w(1000);
-      $('t2').classList.add('vu'); await w(600); $('mt').children[3].classList.add('ok'); await w(900);
-      $('t3').classList.add('vu'); await w(500); $('ca-maj').textContent = '1 840 €'; await w(3000);
-      scene(4); await w(3000);
-      await toucher($('b-envoi')); lacher(); $('bulle').classList.add('envoyee'); $('statut').classList.add('vu'); await w(2800);
-      scene(5); await w(5000);
+      splash.classList.add('dessine'); await w(1400);
+      splash.classList.add('parti'); await w(1100);
+      await toucher($('rdv-marine')); lacher(); scene(1); await w(3600);
+      await toucher($('b-presta')); lacher(); scene(2); await w(2000);
+      await toucher($('c2')); $('c2').classList.add('on'); await w(600);
+      await toucher($('p-carte')); $('p-carte').classList.add('on'); await w(600);
+      await toucher($('enreg')); lacher(); $('toast').classList.add('vu'); await w(1100);
+      $('toast').classList.remove('vu'); scene(3); await w(1000);
+      $('t1').classList.add('vu'); await w(800);
+      $('t2').classList.add('vu'); await w(500); $('mt').children[3].classList.add('ok'); await w(800);
+      $('t3').classList.add('vu'); await w(400); $('ca-maj').textContent = '1 840 €'; await w(2600);
+      scene(4); await w(2600);
+      await toucher($('b-envoi')); lacher(); $('bulle').classList.add('envoyee'); $('statut').classList.add('vu'); await w(2400);
+      scene(5); await w(4200);
     } catch (e) { /* repart du début */ }
   }
 }
@@ -776,7 +777,7 @@ nb.addEventListener('input', calc); calc();
 /* Bouton fixe sur téléphone : après le haut de page, caché sur le tarif et la fin */
 const barre = $('barre'), etat = { haut: true, fin: false };
 const majBarre = () => { const on = !etat.haut && !etat.fin; barre.classList.toggle('vu', on); barre.setAttribute('aria-hidden', !on); barre.querySelector('a').tabIndex = on ? 0 : -1; };
-new IntersectionObserver(es => { etat.haut = es[0].isIntersecting; majBarre(); }).observe(document.querySelector('.heros .actions'));
+new IntersectionObserver(es => { etat.haut = es[0].isIntersecting; majBarre(); }).observe(document.querySelector('.heros'));
 const zonesFin = new Set();
 const obsFin = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? zonesFin.add(e.target) : zonesFin.delete(e.target)); etat.fin = zonesFin.size > 0; majBarre(); });
 obsFin.observe($('tarif')); obsFin.observe(document.querySelector('.final')); obsFin.observe(document.querySelector('footer'));
