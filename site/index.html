@@ -93,7 +93,7 @@ header.plein{border-color:var(--trait)}
 .app-nav{position:absolute;left:0;right:0;bottom:0;height:60px;background:#fff;border-top:1px solid #eee;display:flex;justify-content:space-around;align-items:center;color:#9a96a3;font-size:10px}
 .plus{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--a2),var(--a1));color:#fff;display:grid;place-items:center;font-size:24px;margin-top:-22px;transition:transform .15s,background .5s}
 .plus.appui{transform:scale(.88)}
-.doigt{position:absolute;width:34px;height:34px;border-radius:50%;background:rgba(20,22,28,.18);border:2px solid rgba(255,255,255,.9);z-index:6;opacity:0;transition:left .5s,top .5s,opacity .3s;pointer-events:none}
+.doigt{position:absolute;width:34px;height:34px;border-radius:50%;background:rgba(20,22,28,.18);border:2px solid rgba(255,255,255,.9);z-index:6;opacity:0;transition:left .35s,top .35s,opacity .25s;pointer-events:none}
 
 /* Carte de fidélité (dans le téléphone et en grand) */
 .carte{border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2) 55%,var(--g3));position:relative;overflow:hidden;transition:background .5s}
@@ -228,9 +228,9 @@ footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
 .splash{position:absolute;inset:0;z-index:7;background:#faf7f0;display:grid;place-items:center;clip-path:circle(150% at 50% 48%);transition:clip-path .8s cubic-bezier(.6,0,.3,1)}
 .splash.parti{clip-path:circle(0% at 50% 48%)}
 .splash svg{width:130px;height:130px}
-.splash .trace{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s ease-in-out}
-.splash .t2{transition-delay:.45s}
-.splash circle{opacity:0;transform:scale(.3);transform-origin:370px 330px;transition:opacity .3s 1.25s,transform .35s 1.25s cubic-bezier(.3,1.6,.5,1)}
+.splash .trace{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s ease-in-out}
+.splash .t2{transition-delay:.3s}
+.splash circle{opacity:0;transform:scale(.3);transform-origin:370px 330px;transition:opacity .3s .85s,transform .35s .85s cubic-bezier(.3,1.6,.5,1)}
 .splash.dessine .trace{stroke-dashoffset:0}.splash.dessine circle{opacity:1;transform:none}
 .splash.raz,.splash.raz *{transition:none!important}
 .encoche{z-index:8!important}
@@ -666,7 +666,7 @@ const toucher = async el => {
   const a = ecran.getBoundingClientRect(), b = el.getBoundingClientRect();
   const k = a.width / ecran.offsetWidth || 1;
   doigt.style.left = ((b.left - a.left + b.width / 2) / k - 17) + 'px'; doigt.style.top = ((b.top - a.top + b.height / 2) / k - 17) + 'px'; doigt.style.opacity = 1;
-  await attendre(560); el.classList.add('appui'); await attendre(180); el.classList.remove('appui');
+  await attendre(420); el.classList.add('appui'); await attendre(180); el.classList.remove('appui');
 };
 const lacher = () => { doigt.style.opacity = 0; };
 /* Démarre seulement quand le téléphone est presque entièrement à l'écran ;
@@ -694,20 +694,20 @@ async function journee() {
     const g = gen;
     const w = async ms => { for (let t = 0; t < ms; t += 100) { await attendre(100); if (!visible || document.hidden) await pret(); if (g !== gen) throw 0; } };
     try {
-      splash.classList.add('dessine'); await w(1400);
-      splash.classList.add('parti'); await w(1100);
-      await toucher($('rdv-marine')); lacher(); scene(1); await w(400); $('v-fiche').querySelector('.note').classList.add('eclaire'); await w(900); $('v-fiche').querySelector('.note').classList.remove('eclaire');
-      await toucher($('b-presta')); lacher(); scene(2); await w(2000);
-      await toucher($('c2')); $('c2').classList.add('on'); await w(600);
-      await toucher($('p-carte')); $('p-carte').classList.add('on'); await w(600);
-      await toucher($('enreg')); lacher(); $('toast').classList.add('vu'); await w(1100);
-      $('toast').classList.remove('vu'); scene(3); await w(1000);
-      $('t1').classList.add('vu'); await w(800);
-      $('t2').classList.add('vu'); await w(500); $('mt').children[3].classList.add('ok'); await w(800);
-      $('t3').classList.add('vu'); await w(400); $('ca-maj').textContent = '1 840 €'; await w(2600);
-      scene(4); await w(2600);
-      await toucher($('b-envoi')); lacher(); $('bulle').classList.add('envoyee'); $('statut').classList.add('vu'); await w(2400);
-      scene(5); await w(4200);
+      splash.classList.add('dessine'); await w(800);
+      splash.classList.add('parti'); await w(700);
+      await toucher($('rdv-marine')); lacher(); scene(1); await w(300); $('v-fiche').querySelector('.note').classList.add('eclaire'); await w(500); $('v-fiche').querySelector('.note').classList.remove('eclaire');
+      await toucher($('b-presta')); lacher(); scene(2); await w(1200);
+      await toucher($('c2')); $('c2').classList.add('on'); await w(400);
+      await toucher($('p-carte')); $('p-carte').classList.add('on'); await w(400);
+      await toucher($('enreg')); lacher(); $('toast').classList.add('vu'); await w(700);
+      $('toast').classList.remove('vu'); scene(3); await w(600);
+      $('t1').classList.add('vu'); await w(500);
+      $('t2').classList.add('vu'); await w(300); $('mt').children[3].classList.add('ok'); await w(500);
+      $('t3').classList.add('vu'); await w(300); $('ca-maj').textContent = '1 840 €'; await w(1600);
+      scene(4); await w(1600);
+      await toucher($('b-envoi')); lacher(); $('bulle').classList.add('envoyee'); $('statut').classList.add('vu'); await w(1400);
+      scene(5); await w(2500);
     } catch (e) { /* repart du début */ }
   }
 }
