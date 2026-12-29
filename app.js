@@ -788,7 +788,7 @@ function appliquerReglages() {
   document.querySelectorAll('[data-mot]').forEach(e => { const [f, m] = e.dataset.mot.split('|'); e.textContent = estClient() ? m : f; });
   $('titrePrestations').textContent = icone() + ' Prestations';
   $('iconeClients').textContent = iconeClients();
-  $('ficheNotes').placeholder = (D.reglages && D.reglages.notes) || 'Préférences, allergies, remarques…';
+  $('ficheNotes').placeholder = (D.reglages && D.reglages.notes) || 'Préférences, remarques…';
   appliquerTheme();
   const j = P().relance || 60;
   const fAbs = document.querySelector('[data-f="absente"]');
